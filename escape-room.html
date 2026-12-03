@@ -90,6 +90,7 @@ input[type=text]{font:inherit;padding:12px 14px;border:2px solid #d9cbb6;border-
 <section class="screen on" id="start">
   <div class="panel">
     <h2 style="margin-top:0">You're locked in.</h2>
+    <img src="escapee.png" alt="" style="display:block;width:220px;max-width:60%;margin:4px 0 14px">
     <h3 style="margin-bottom:6px">Pick your team</h3>
     <div class="teams" id="teamPick" style="margin-bottom:14px"></div>
     
@@ -115,7 +116,6 @@ input[type=text]{font:inherit;padding:12px 14px;border:2px solid #d9cbb6;border-
   <button class="back" id="backHub2">← Back to the locks</button>
   <div class="panel center">
     <h2 style="margin-top:0">The final door</h2>
-    <p>Tap the letters in the right order to spell the password. Arabic goes right to left. Hint: two words of high praise.</p>
     <div class="answer" id="answer"></div>
     <div class="tiles" id="tiles"></div>
     <button class="btn alt" id="clearAns">Clear</button>
@@ -126,7 +126,7 @@ input[type=text]{font:inherit;padding:12px 14px;border:2px solid #d9cbb6;border-
 
 <section class="screen" id="win">
   <div class="panel center win">
-    <svg id="escapeArt" viewBox="0 0 600 220" width="100%" style="max-width:560px" aria-label="A figure running out of an open door"><rect x="40" y="30" width="110" height="180" rx="6" fill="#1B3A57"/><rect x="50" y="40" width="90" height="170" fill="#F6EBDD"/><path d="M50 40 L95 55 L95 225 L50 210 Z" fill="#2F7F86"/><circle cx="88" cy="130" r="4" fill="#E7B33E"/><line x1="0" y1="210" x2="600" y2="210" stroke="#c9b89f" stroke-width="4"/><g id="runner"><circle cx="0" cy="-118" r="14" fill="#E2674A"/><path d="M0 -102 L0 -55 M0 -90 L-22 -70 M0 -90 L24 -100 M0 -55 L-20 -18 M0 -55 L22 -22" stroke="#E2674A" stroke-width="10" stroke-linecap="round" fill="none"/></g></svg>
+    <svg id="escapeArt" viewBox="0 0 600 220" width="100%" style="max-width:560px" aria-label="A red figure escaping through an open door"><rect x="40" y="30" width="110" height="180" rx="6" fill="#1B3A57"/><rect x="50" y="40" width="90" height="170" fill="#F6EBDD"/><path d="M50 40 L95 55 L95 225 L50 210 Z" fill="#2F7F86"/><circle cx="88" cy="130" r="4" fill="#E7B33E"/><line x1="0" y1="210" x2="600" y2="210" stroke="#c9b89f" stroke-width="4"/><image id="runner" href="escapee.png" x="0" y="-62" width="200" height="62"/></svg>
     <div class="ar">ممتاز جدًّا!</div>
     <h2>You escaped!</h2>
     <p id="winText"></p>
@@ -157,7 +157,7 @@ const LOCKS=[
   {p:'Things take a feminine singular adjective:',big:'المدنُ …',o:['كبيرةٌ','كبارٌ','كبيرونَ','كبيرٌ'],a:0,h:'Cities are things, not people.'},
   {p:'“My friend (f) is Iraqi.”',big:'صديقتي …',o:['عراقيةٌ','العراقيةُ','عراقيٌّ','العراقُ'],a:0,h:'An indefinite predicate has no ال, and it must agree in gender.'}]},
  {id:'case',name:'Idafa & Endings',ar:'الإضافة والإعراب',letter:'ت',intro:'Idafa, possessive endings, diptotes and كان. Choose the fully correct phrase.',qs:[
-  {p:'“my aunt’s house” (عمّة = aunt)',o:['بيتُ عمّتي','البيتُ عمّتي','بيتُ العمّتي','بيتي عمّةٍ'],a:0,h:'The first word of an idafa never takes ال, and ة becomes ت before a suffix.'},
+  {p:'“my aunt’s house”',o:['بيتُ عمّتي','البيتُ عمّتي','بيتُ العمّتي','بيتي عمّةٍ'],a:0,h:'The first word of an idafa never takes ال, and ة becomes ت before a suffix.'},
   {p:'“his university”',o:['جامعتُه','جامعةُه','جامعتُها','الجامعتُه'],a:0,h:'ة turns into ت before a possessive ending. “His” is ـه.'},
   {p:'“Cairo University”',o:['جامعةُ القاهرةِ','الجامعةُ القاهرةُ','جامعةٌ القاهرةِ','جامعةُ القاهرةُ'],a:0,h:'Idafa: the first word has no ال and no tanween, and the second word takes kasra.'},
   {p:'“I live in Washington.”',big:'أسكنُ في …',o:['واشنطنَ','واشنطنِ','واشنطنٍ','واشنطنُ'],a:0,h:'Foreign names are diptotes: after a preposition they take fatha, not kasra.'},
@@ -226,7 +226,7 @@ function openLock(id){
       if(k===undefined){all=false;fb.className='fb bad';fb.textContent='Pick an answer.';return}
       const btn=div.querySelector(`.opt[data-k="${k}"]`);
       if(k===q.a){btn.classList.add('right');fb.className='fb good';fb.textContent='صح! Correct.'}
-      else{all=false;btn.classList.add('wrong');fb.className='fb bad';fb.textContent='Hint: '+q.h}
+      else{all=false;btn.classList.add('wrong');fb.className='fb bad';fb.textContent='Not quite.'}
     });
     const f=$('lockFb');
     if(all){solved[L.id]=true;pushPresence();f.className='fb good';f.innerHTML=`Lock open! Your secret letter is <b class="ar" style="font-size:30px">${L.letter}</b>`;renderHub();setTimeout(()=>show('hub'),1600)}
