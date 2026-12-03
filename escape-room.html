@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arabic Escape Room</title>
+<style>
+:root{color-scheme:light;--ink:#1B3A57;--sand:#F6EBDD;--card:#FFFBF4;--coral:#E2674A;--teal:#2F7F86;--gold:#E7B33E;--muted:#5D6B78;--ok:#2E7D4F;--bad:#B3392B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sand);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:18px;line-height:1.45}
+.ar{font-family:"Geeza Pro","Noto Naskh Arabic","Arabic Typesetting","Traditional Arabic",Tahoma,serif;direction:rtl}
+header{background:var(--ink);color:#FBF6EE;padding:18px 20px 14px}
+header h1{margin:0;font-size:26px;letter-spacing:.3px}
+header .sub{opacity:.8;font-size:15px;margin-top:2px}
+header .ar{font-size:28px}
+.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px;font-size:15px}
+.pill{background:rgba(255,255,255,.12);border-radius:999px;padding:4px 12px}
+main{max-width:920px;margin:0 auto;padding:18px 16px 60px}
+.screen{display:none}.screen.on{display:block}
+.panel{background:var(--card);border-radius:18px;padding:20px;box-shadow:0 6px 20px rgba(27,58,87,.08);margin-bottom:16px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;color:var(--ink)}
+.btn{background:var(--coral);color:#fff;padding:12px 20px;font-weight:700;font-size:18px}
+.btn.alt{background:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+input[type=text]{font:inherit;padding:12px 14px;border:2px solid #d9cbb6;border-radius:12px;width:100%;max-width:360px;background:#fff}
+.locks{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:6px}
+.lock{color:var(--ink);background:var(--card);border-radius:16px;padding:16px 12px;text-align:center;box-shadow:0 4px 14px rgba(27,58,87,.08);border:3px solid transparent;transition:transform .15s}
+.lock:hover{transform:translateY(-2px)}
+.lock .icon{font-size:38px}
+.lock .name{font-weight:700;margin-top:4px}
+.lock .arname{font-size:24px;margin-top:2px}
+.lock .got{font-size:40px;color:var(--teal);font-weight:700;min-height:52px}
+.lock.done{border-color:var(--teal);background:#EAF4F2}
+.slots{display:flex;flex-direction:row-reverse;gap:10px;justify-content:center;margin:10px 0 4px}
+.slot{width:52px;height:66px;border-radius:12px;background:#fff;border:2px dashed #c9b89f;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:700;color:var(--teal)}
+.q{margin:18px 0}
+.q .prompt{font-weight:600}
+.q .big{font-size:34px;margin:8px 0 10px;text-align:center}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.opt{background:#fff;border:2px solid #e3d5bf;padding:12px 10px;font-size:28px;color:var(--ink)}
+.opt.en{font-size:19px;font-family:inherit;direction:ltr}
+.opt.sel{border-color:var(--ink);background:#EEF3F8}
+.opt.right{border-color:var(--ok);background:#E5F4E4}
+.opt.wrong{border-color:var(--bad);background:#FBEBEB}
+.fb{min-height:24px;margin-top:6px;font-size:16px}
+.fb.good{color:var(--ok)}.fb.bad{color:var(--bad)}
+.reading{background:#fff;border-radius:14px;padding:14px 16px;font-size:26px;line-height:1.9;border-right:6px solid var(--gold)}
+.tiles{display:flex;flex-direction:row-reverse;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.tile{width:56px;height:70px;font-size:40px;background:var(--gold);color:var(--ink);font-weight:700}
+.tile.used{opacity:.25}
+.answer{display:flex;flex-direction:row-reverse;gap:10px;justify-content:center;min-height:76px}
+.answer .slot{border-style:solid;border-color:var(--teal)}
+.center{text-align:center}
+.muted{color:var(--muted);font-size:15px}
+.win h2{font-size:34px;margin:6px 0}
+.win .ar{font-size:64px;color:var(--teal)}
+.back{background:none;color:var(--ink);text-decoration:underline;padding:0;font-size:16px}
+.howto li{margin:4px 0}
+@media (max-width:520px){.slot{width:36px;height:50px;font-size:28px}.slots,.answer{gap:5px}.tile{width:46px;height:60px;font-size:34px}.q .big{font-size:28px}.opt{font-size:24px}}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tb{background:#fff;border:2px solid #e3d5bf;padding:10px;font-size:16px;text-align:center;color:var(--ink)}
+.tb .ar{display:block;font-size:22px}
+.tb.sel{border-color:var(--coral);background:#FCEDE8}
+.race h3{margin:0 0 4px}
+.rrow{display:grid;grid-template-columns:28px 1fr 120px 64px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #efe4d3;font-size:16px}
+.rrow.me{font-weight:700}
+.rbar{height:12px;background:#efe4d3;border-radius:6px;overflow:hidden}
+.rbar i{display:block;height:100%;background:var(--teal);border-radius:6px}
+.race.big .rrow{font-size:22px;grid-template-columns:40px 1fr 240px 90px}
+.race.big .rbar{height:20px}
+.mrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid #efe4d3}
+.mini{background:#fff;border:2px solid #e3d5bf;padding:6px 12px;font-size:15px;color:var(--ink)}
+@media (min-width:700px){.locks{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Arabic Escape Room <span class="ar">· غرفة الهروب</span></h1>
+  <div class="bar"><span class="pill" id="teamPill">Team: –</span><span class="pill">Time: <b id="clock">0:00</b></span><span class="pill">Locks open: <b id="count">0</b>/8</span></div>
+</header>
+<main>
+
+<section class="screen on" id="start">
+  <div class="panel">
+    <h2 style="margin-top:0">You're locked in.</h2>
+    <p>Open all eight locks to escape. Each lock tests one part of what we learned this semester. Every lock has five hard questions, and you need all five right to open it. Each open lock gives you a secret letter. Put the eight letters in order to spell the password and escape.</p>
+    <ol class="howto">
+      <li>Work as a team on one phone or laptop.</li>
+      <li>Open the locks in any order.</li>
+      <li>A wrong answer shows a hint. Fix it and check again.</li>
+      <li>The fastest team to escape wins.</li>
+    </ol>
+    <h3 style="margin-bottom:6px">Pick your team</h3>
+    <div class="teams" id="teamPick"></div>
+    
+    <button class="btn" id="go" disabled>Start the clock</button> <button class="btn alt" id="hostBtn">Show the live race board</button>
+  </div>
+</section>
+
+<section class="screen" id="hub">
+  <div class="panel race" id="racePanelHub"></div>
+  <div class="locks" id="locks"></div>
+  <div class="panel center" style="margin-top:16px">
+        <div class="slots" id="slots"></div>
+    <button class="btn alt" id="toFinal" disabled>Enter the password</button>
+  </div>
+</section>
+
+<section class="screen" id="lockScreen">
+  <button class="back" id="backHub">← Back to the locks</button>
+  <div class="panel" id="lockBody"></div>
+</section>
+
+<section class="screen" id="final">
+  <button class="back" id="backHub2">← Back to the locks</button>
+  <div class="panel center">
+    <h2 style="margin-top:0">The final door</h2>
+    <p>Tap the letters in the right order to spell the password. Arabic goes right to left. Hint: two words of high praise.</p>
+    <div class="answer" id="answer"></div>
+    <div class="tiles" id="tiles"></div>
+    <button class="btn alt" id="clearAns">Clear</button>
+    <button class="btn" id="checkAns">Open the door</button>
+    <div class="fb" id="finalFb"></div>
+  </div>
+</section>
+
+<section class="screen" id="win">
+  <div class="panel center win">
+    <div class="ar">ممتاز جدًّا!</div>
+    <h2>You escaped!</h2>
+    <p id="winText"></p>
+      </div>
+  <div class="panel race" id="racePanelWin"></div>
+</section>
+
+<section class="screen" id="host">
+  <button class="back" id="backStart">← Back</button>
+  <div class="panel race big" id="racePanelHost"></div>
+  <div class="panel" id="manualPanel"></div>
+</section>
+
+</main>
+<script>
+const LOCKS=[
+ {id:'letters',name:'Alphabet & Sounds',ar:'الحروف',letter:'م',intro:'Alif Baa all over again, but harder: sun letters, hamza, shadda, alif maqsura, numbers.',qs:[
+  {p:'In which word is the ل of ال NOT pronounced?',o:['الطالب','الجامعة','القهوة','الباب'],a:0,h:'Only sun letters swallow the ل. ج, ق and ب are moon letters.'},
+  {p:'Fully vowelled, which spelling of “the student” is correct?',o:['الطّالبُ','الطَالبُ','ألْطالبُ','الطالبّ'],a:0,h:'A sun letter after ال doubles, so it takes a shadda.'},
+  {p:'Which is the correct spelling of the preposition “to”?',o:['إلى','الى','إلي','الي'],a:0,h:'It needs a hamza under the alif, and it ends in alif maqsura (no dots).'},
+  {p:'Which is the correct spelling of “question”?',o:['سؤال','سءال','سوال','سئال'],a:0,h:'After a damma, hamza sits on a waw seat.'},
+  {p:'What year is this?',big:'١٩٨٤',o:['1984','4891','1934','1964'],a:0,en:true,h:'Arabic numerals read left to right, like English. ٨ = 8.'}]},
+ {id:'nouns',name:'Nouns & Plurals',ar:'الجمع والصفة',letter:'م',intro:'Broken plurals, nisba adjectives and agreement.',qs:[
+  {p:'The plural of',big:'أستاذ',o:['أساتذة','أستاذون','أستاذات','أساتيذ'],a:0,h:'It’s a broken plural that ends in ة.'},
+  {p:'The plural of',big:'صديق',o:['أصدقاء','صدقاء','صديقون','أصادق'],a:0,h:'It starts with أ and ends in اء.'},
+  {p:'People take a plural adjective:',big:'الأساتذةُ …',o:['مصريونَ','مصريةٌ','مصريٌّ','مصرياتٌ'],a:0,h:'Male professors, so masculine plural: ـونَ.'},
+  {p:'Things take a feminine singular adjective:',big:'المدنُ …',o:['كبيرةٌ','كبارٌ','كبيرونَ','كبيرٌ'],a:0,h:'Cities are things, not people.'},
+  {p:'“My friend (f) is Iraqi.”',big:'صديقتي …',o:['عراقيةٌ','العراقيةُ','عراقيٌّ','العراقُ'],a:0,h:'An indefinite predicate has no ال, and it must agree in gender.'}]},
+ {id:'case',name:'Idafa & Endings',ar:'الإضافة والإعراب',letter:'ت',intro:'Idafa, possessive endings, diptotes and كان. Choose the fully correct phrase.',qs:[
+  {p:'“my aunt’s house” (عمّة = aunt)',o:['بيتُ عمّتي','البيتُ عمّتي','بيتُ العمّتي','بيتي عمّةٍ'],a:0,h:'The first word of an idafa never takes ال, and ة becomes ت before a suffix.'},
+  {p:'“his university”',o:['جامعتُه','جامعةُه','جامعتُها','الجامعتُه'],a:0,h:'ة turns into ت before a possessive ending. “His” is ـه.'},
+  {p:'“Cairo University”',o:['جامعةُ القاهرةِ','الجامعةُ القاهرةُ','جامعةٌ القاهرةِ','جامعةُ القاهرةُ'],a:0,h:'Idafa: the first word has no ال and no tanween, and the second word takes kasra.'},
+  {p:'“I live in Washington.”',big:'أسكنُ في …',o:['واشنطنَ','واشنطنِ','واشنطنٍ','واشنطنُ'],a:0,h:'Foreign names are diptotes: after a preposition they take fatha, not kasra.'},
+  {p:'“My father was an engineer.”',big:'كانَ والدي …',o:['مهندسًا','مهندسٌ','مهندسٍ','مهندسُ'],a:0,h:'The predicate of كان is accusative: ـًا.'}]},
+ {id:'verbs',name:'Verbs',ar:'الفعل',letter:'ا',intro:'Conjugation, word order, negation and كان + verb.',qs:[
+  {p:'“They (m) study.”',big:'هم …',o:['يدرسونَ','يدرسُ','تدرسونَ','يدرسنَ'],a:0,h:'They (m) = ي prefix + ـونَ ending.'},
+  {p:'Verb first, then a plural subject:',big:'… الطلابُ في المكتبةِ.',o:['يدرسُ','يدرسونَ','تدرسُ','ندرسُ'],a:0,h:'In a verbal sentence the verb stays singular before its subject.'},
+  {p:'“Don’t you (m) speak French?”',o:['ألا تتكلمُ الفرنسيةَ؟','هل لا تتكلمُ الفرنسيةَ؟','ليس تتكلمُ الفرنسيةَ؟','ما لا تتكلمُ الفرنسيةَ؟'],a:0,h:'هل can’t go before لا. Use أ + لا.'},
+  {p:'“I used to live in New York.”',o:['كنتُ أسكنُ في نيويوركَ','كنتُ سكنتُ في نيويوركَ','أسكنُ كانَ في نيويوركَ','كانَ أسكنُ في نيويوركَ'],a:0,h:'Conjugated كان + a present-tense verb = “used to.”'},
+  {p:'How do you pronounce يسافر (“he travels”)?',o:['yusāfiru','yasāfiru','yasfiru','yusfiru'],a:0,en:true,h:'Verbs like يسافر, يشاهد and يدرّس take a damma on the prefix.'}]},
+ {id:'reading',name:'Reading',ar:'القراءة',letter:'ز',intro:'Read Salma’s paragraph, then answer all five questions.',
+  reading:'اسمي سلمى، وأنا طالبةٌ أردنيةٌ في جامعةِ جورجتاونَ. تخصصي العلاقاتُ الدوليةُ. والدي مصريٌّ، ووالدتي أمريكيةٌ من أصلٍ لبنانيٍّ. كنتُ أسكنُ في عمّانَ مع جدّتي، والآنَ أسكنُ في واشنطنَ مع صديقتي هالة. لا أحبُّ الطقسَ هنا، فالجوُّ حارٌّ جدًّا في الصيفِ، ودرجةُ الرطوبةِ عاليةٌ. أحسنُ فصلٍ بالنسبةِ لي هو الربيعُ. لي أخٌ واحدٌ اسمُه سامي، وهو يدرسُ الطبَّ في القاهرةِ.',qs:[
+  {p:'What is the origin of Salma’s mother?',o:['Lebanese','Egyptian','Jordanian','Iraqi'],a:0,en:true,h:'Look for أصل.'},
+  {p:'Where did Salma use to live?',o:['Amman','Cairo','Washington','Beirut'],a:0,en:true,h:'Look for كنتُ أسكنُ.'},
+  {p:'Why doesn’t she like the weather in Washington?',o:['Hot and humid summers','Cold winters','Too much rain','It snows a lot'],a:0,en:true,h:'Read the sentence after فـ.'},
+  {p:'What does Sami study, and where?',o:['Medicine in Cairo','International relations in Washington','Medicine in Amman','Engineering in Cairo'],a:0,en:true,h:'الطب = medicine.'},
+  {p:'What does فـ mean in فالجوُّ?',o:['It explains the reason (because / since)','And then, after that','But','Or'],a:0,en:true,h:'Here فـ introduces the explanation for what came just before it.'}]},
+ {id:'questions',name:'Questions & Pronouns',ar:'الاستفهام والضمائر',letter:'ج',intro:'Question words, كم, indirect questions and pronouns.',qs:[
+  {p:'“What is your name?”',o:['ما اسمُكَ؟','ماذا اسمُكَ؟','مَن اسمُكَ؟','كيف اسمُكَ؟'],a:0,h:'ماذا only goes before a verb. Before a noun, use ما.'},
+  {p:'“How many sisters do you have?”',big:'… عندكَ؟',o:['كم أختًا','كم أخواتٍ','كم أختٌ','كم الأختَ'],a:0,h:'كم takes an indefinite singular noun in the accusative.'},
+  {p:'“I don’t know where he lives.”',o:['لا أعرفُ أين يسكنُ','لا أعرفُ هل أين يسكنُ','لا أعرفُ يسكنُ أين','لا أعرفُ ماذا يسكنُ'],a:0,h:'In an indirect question the question word stays in front of the verb.'},
+  {p:'Which pronoun means “they” for a group of women?',o:['هنَّ','هم','أنتنَّ','هي'],a:0,h:'هم is masculine, and أنتنَّ means “you” (women).'},
+  {p:'“Where are you (f) from?”',o:['من أين أنتِ؟','من أين أنتَ؟','أين من أنتِ؟','من أنتِ أين؟'],a:0,h:'من أين goes first, and a woman is أنتِ, with kasra.'}]},
+ {id:'vocab',name:'Family & Vocabulary',ar:'المفردات',letter:'د',intro:'Family members, weather and everyday words.',qs:[
+  {p:'What does it mean?',big:'ابنُ خالي',o:['my cousin (mother’s brother’s son)','my uncle','my nephew','my grandfather'],a:0,en:true,h:'خال is your mother’s brother, and ابن is son.'},
+  {p:'What does it mean?',big:'عمّتي',o:['my aunt (father’s sister)','my aunt (mother’s sister)','my grandmother','my niece'],a:0,en:true,h:'عمّ / عمّة is the father’s side, خال / خالة the mother’s side.'},
+  {p:'Which word is NOT a season?',o:['الطقس','الخريف','الربيع','الشتاء'],a:0,h:'One of these means “the weather.”'},
+  {p:'Which one means “mild” (weather)?',o:['معتدل','عالٍ','بارد','رطوبة'],a:0,h:'Neither hot nor cold.'},
+  {p:'What does it mean?',big:'ابنة',o:['daughter','son','sister','niece'],a:0,en:true,h:'ابن + ة.'}]},
+ {id:'translate',name:'Translation',ar:'الترجمة',letter:'ا',intro:'Pick the only fully correct translation. Watch ال, agreement and endings.',qs:[
+  {p:'“This is a new university.”',o:['هذه جامعةٌ جديدةٌ','هذه الجامعةُ الجديدةُ','هذه الجامعةُ جديدةٌ','هذا جامعةٌ جديدةٌ'],a:0,h:'“A new university” is indefinite. With ال it means “this new university.”'},
+  {p:'“This is the new library.”',o:['هذه هي المكتبةُ الجديدةُ','هذه المكتبةُ الجديدةُ','هذه مكتبةٌ جديدةٌ','هذه المكتبةُ جديدةٌ'],a:0,h:'To say “this IS the…,” add هي between هذه and the noun.'},
+  {p:'“My mother doesn’t like coffee.”',o:['والدتي لا تحبُّ القهوةَ','والدتي لا يحبُّ القهوةَ','والدتي ليس تحبُّ القهوةَ','والدتي لا تحبُّ القهوةُ'],a:0,h:'She takes ت, a present verb is negated with لا, and the object takes fatha.'},
+  {p:'“Their (m) houses are big.”',o:['بيوتُهم كبيرةٌ','بيوتُهم كبيرونَ','البيوتُهم كبيرةٌ','بيوتُهنَّ كبيرٌ'],a:0,h:'Houses are things, so feminine singular. No ال before a possessive.'},
+  {p:'“We used to drink tea every morning.”',o:['كنّا نشربُ الشايَ كلَّ صباحٍ','كنّا شربنا الشايَ كلَّ صباحٍ','كانَ نشربُ الشايَ كلَّ صباحٍ','كنتُ نشربُ الشايَ كلَّ صباحٍ'],a:0,h:'كان agrees with نحن (كنّا), and then comes a present verb.'}]}
+];
+const PASS=['م','م','ت','ا','ز','ج','د','ا'];
+let solved={},team='',t0=0,timer=null;
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function renderHub(){
+  $('locks').innerHTML=LOCKS.map(L=>`<button class="lock ${solved[L.id]?'done':''}" data-id="${L.id}"><div class="icon">${solved[L.id]?'🔓':'🔒'}</div><div class="name">${L.name}</div><div class="arname ar">${L.ar}</div><div class="got ar">${solved[L.id]?L.letter:''}</div></button>`).join('');
+  document.querySelectorAll('.lock').forEach(b=>b.onclick=()=>openLock(b.dataset.id));
+  $('slots').innerHTML=LOCKS.map(L=>`<div class="slot ar">${solved[L.id]?L.letter:''}</div>`).join('');
+  const n=Object.keys(solved).length;$('count').textContent=n;$('toFinal').disabled=n<8;
+}
+function openLock(id){
+  const L=LOCKS.find(x=>x.id===id);
+  const qs=L.qs.map((q,i)=>{const order=shuffle(q.o.map((t,k)=>k));return {...q,i,order}});
+  let html=`<h2 style="margin-top:0">${L.name} <span class="ar">· ${L.ar}</span></h2>${L.reading?`<p>${L.intro}</p>`:''}`;
+  if(L.reading) html+=`<div class="reading ar">${L.reading}</div>`;
+  html+=qs.map(q=>`<div class="q" data-q="${q.i}"><div class="prompt">${q.i+1}. ${q.p}</div>${q.big?`<div class="big ar">${q.big}</div>`:''}<div class="opts">${q.order.map(k=>`<button class="opt ${q.en?'en':'ar'}" data-k="${k}">${q.o[k]}</button>`).join('')}</div><div class="fb"></div></div>`).join('');
+  html+=`<button class="btn" id="checkLock">Check answers</button> <span class="fb" id="lockFb"></span>`;
+  $('lockBody').innerHTML=html;
+  const picks={};
+  $('lockBody').querySelectorAll('.q').forEach(div=>{
+    div.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{div.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel','right','wrong'));b.classList.add('sel');picks[div.dataset.q]=+b.dataset.k;div.querySelector('.fb').textContent='';});
+  });
+  $('checkLock').onclick=()=>{
+    let all=true;
+    $('lockBody').querySelectorAll('.q').forEach(div=>{
+      const q=L.qs[+div.dataset.q],k=picks[div.dataset.q],fb=div.querySelector('.fb');
+      div.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));
+      if(k===undefined){all=false;fb.className='fb bad';fb.textContent='Pick an answer.';return}
+      const btn=div.querySelector(`.opt[data-k="${k}"]`);
+      if(k===q.a){btn.classList.add('right');fb.className='fb good';fb.textContent='صح! Correct.'}
+      else{all=false;btn.classList.add('wrong');fb.className='fb bad';fb.textContent='Hint: '+q.h}
+    });
+    const f=$('lockFb');
+    if(all){solved[L.id]=true;pushPresence();f.className='fb good';f.innerHTML=`Lock open! Your secret letter is <b class="ar" style="font-size:30px">${L.letter}</b>`;renderHub();setTimeout(()=>show('hub'),1600)}
+    else{f.className='fb bad';f.textContent='Not yet. Fix the red ones.'}
+  };
+  show('lockScreen');
+}
+let ans=[];
+function renderFinal(){
+  const pool=window._pool||(window._pool=shuffle(PASS.map((l,i)=>({l,i}))));
+  $('answer').innerHTML=PASS.map((_,i)=>`<div class="slot ar">${ans[i]!==undefined?pool[ans[i]].l:''}</div>`).join('');
+  $('tiles').innerHTML=pool.map((t,i)=>`<button class="tile ar ${ans.includes(i)?'used':''}" data-i="${i}">${t.l}</button>`).join('');
+  document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(ans.includes(i)||ans.length>=8)return;ans.push(i);renderFinal()});
+}
+
+const TEAMS=[['Falafel','الفلافل'],['Hummus','الحمّص'],['Shawarma','الشاورما'],['Kunafa','الكنافة'],['Baklava','البقلاوة'],['Zaatar','الزعتر'],['Tabbouleh','التبّولة'],['Mansaf','المنسف']];
+let picked='';
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderPick(){
+  $('teamPick').innerHTML=TEAMS.map(([en,ar])=>`<button class="tb ${picked==='Team '+en?'sel':''}" data-n="Team ${en}"><span class="ar">فريق ${ar}</span>Team ${en}</button>`).join('');
+  document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>{picked=b.dataset.n;renderPick();$('go').disabled=false});
+}
+renderPick();
+
+// ---- live race ----
+let room=null,peers=[],manual=[],finishedMs=null;
+const TOTAL=8;
+function myState(){return {team:team,locks:Object.keys(solved).length,solved:Object.keys(solved),done:finishedMs!==null,ms:finishedMs,started:t0||null}}
+const VALID=new Set(LOCKS.map(l=>l.id));
+function syncTeam(){if(!team)return;let added=false;peers.forEach(p=>{const r=p.presence&&p.presence.race;if(!r||p.sameTab||typeof r.team!=='string'||r.team.toLowerCase()!==team.toLowerCase()||!Array.isArray(r.solved))return;r.solved.forEach(id=>{if(VALID.has(id)&&!solved[id]){solved[id]=true;added=true}})});if(added){renderHub();pushPresence()}}
+function pushPresence(){if(room&&team){room.presence({race:myState()}).catch(()=>{})}}
+function raceRows(){
+  const g={};
+  const addRow=(name,solvedIds,locks,done,ms,started,me,manualRow)=>{const k=name.toLowerCase();const e=g[k]||(g[k]={name,set:new Set(),locks:0,done:false,ms:null,started:null,me:false,manual:false});(solvedIds||[]).forEach(id=>{if(VALID.has(id))e.set.add(id)});e.locks=Math.max(e.locks,e.set.size,locks||0);if(done){e.done=true;if(ms&&(!e.ms||ms<e.ms))e.ms=ms}if(started&&(!e.started||started<e.started))e.started=started;if(me)e.me=true;if(manualRow)e.manual=true};
+  peers.forEach(p=>{const r=p.presence&&p.presence.race;if(r&&typeof r.team==='string'&&r.team)addRow(r.team.slice(0,24),Array.isArray(r.solved)?r.solved:[],Math.max(0,Math.min(TOTAL,+r.locks||0)),!!r.done,+r.ms||null,+r.started||null,p.isMe&&p.sameTab)});
+  if(team)addRow(team,Object.keys(solved),0,finishedMs!==null,finishedMs,t0,true);
+  manual.forEach(m=>addRow(m.name,[],m.locks,m.locks>=TOTAL,m.ms,m.started,false,true));
+  const rows=Object.values(g).map(e=>({...e,locks:Math.min(TOTAL,e.locks)}));
+  rows.sort((a,b)=>(b.done-a.done)||(a.done&&b.done?a.ms-b.ms:0)||(b.locks-a.locks));
+  return rows;
+}
+function timeOf(r){if(r.done&&r.ms)return fmt(Math.floor(r.ms/1000));if(r.started)return fmt(Math.floor((Date.now()-r.started)/1000));return '–'}
+function renderRace(){
+  const rows=raceRows();
+  const live=room&&room.connected();
+  const head=`<h3>Live race</h3>`;
+  const body=rows.length?rows.map((r,i)=>`<div class="rrow ${r.me?'me':''}"><span>${i+1}.</span><span>${esc(r.name)}${r.me?' (you)':''}</span><span class="rbar"><i style="width:${Math.round(r.locks/TOTAL*100)}%"></i></span><span>${r.locks}/${TOTAL} · ${timeOf(r)}</span></div>`).join(''):'<div class="muted" style="padding:8px 0">No teams yet.</div>';
+  ['racePanelHub','racePanelWin','racePanelHost'].forEach(id=>{const el=$(id);if(el)el.innerHTML=head+body});
+}
+function renderManual(){
+  $('manualPanel').innerHTML=`<h3 style="margin-top:0">Track a team by hand</h3><div class="teams" style="margin:8px 0">${TEAMS.map(([en])=>`<button class="mini" data-add="Team ${en}">+ Team ${en}</button>`).join('')}</div>`+manual.map((m,i)=>`<div class="mrow"><b style="min-width:150px">${esc(m.name)}</b><button class="mini" data-dec="${i}">−1</button><button class="mini" data-inc="${i}">+1 lock</button><span>${m.locks}/${TOTAL}</span><button class="mini" data-del="${i}">remove</button></div>`).join('');
+  $('manualPanel').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{if(!manual.some(m=>m.name===b.dataset.add))manual.push({name:b.dataset.add,locks:0,started:Date.now(),ms:null});renderManual();renderRace()});
+  $('manualPanel').querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>{const m=manual[+b.dataset.inc];if(m.locks<TOTAL){m.locks++;if(m.locks===TOTAL)m.ms=Date.now()-m.started}renderManual();renderRace()});
+  $('manualPanel').querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{const m=manual[+b.dataset.dec];if(m.locks>0){m.locks--;m.ms=null}renderManual();renderRace()});
+  $('manualPanel').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{manual.splice(+b.dataset.del,1);renderManual();renderRace()});
+}
+$('hostBtn').onclick=()=>{renderManual();renderRace();show('host')};
+$('backStart').onclick=()=>show(team?'hub':'start');
+setInterval(renderRace,1000);
+(async()=>{try{if(window.claude&&typeof window.claude.use==='function'){room=await claude.use('room');if(room){room.onPeers(ch=>{peers=ch.peers;syncTeam();renderRace()},()=>{renderRace()});room.onConnection(()=>{pushPresence();renderRace()},()=>{})}}}catch(e){room=null}renderRace()})();
+
+$('go').onclick=()=>{team=(picked||'Team ?').slice(0,24);$('teamPill').textContent='Team: '+team;t0=Date.now();timer=setInterval(()=>$('clock').textContent=fmt(Math.floor((Date.now()-t0)/1000)),1000);renderHub();pushPresence();renderRace();show('hub')};
+$('backHub').onclick=$('backHub2').onclick=()=>show('hub');
+$('toFinal').onclick=()=>{ans=[];renderFinal();$('finalFb').textContent='';show('final')};
+$('clearAns').onclick=()=>{ans=[];renderFinal();$('finalFb').textContent=''};
+$('checkAns').onclick=()=>{
+  const word=ans.map(i=>window._pool[i].l).join('');
+  if(word==='ممتازجدا'){clearInterval(timer);finishedMs=Date.now()-t0;pushPresence();renderRace();const s=Math.floor(finishedMs/1000);$('winText').innerHTML=`<b>${esc(team)}</b> escaped in <b>${fmt(s)}</b>. The password was <span class="ar" style="font-size:28px">ممتاز جدًّا</span>, “very excellent.”`;show('win')}
+  else{$('finalFb').className='fb bad';$('finalFb').textContent=ans.length<8?'Use all eight letters.':'Not quite. Clear and try another order.'}
+};
+</script>
+</body>
+</html>
