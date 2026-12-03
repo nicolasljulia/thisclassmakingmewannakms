@@ -253,9 +253,10 @@ renderPick();
 // ---- live race (shared over ntfy.sh, works on any device) ----
 const TOPIC='ar1011-escape-nj-r7q2k9x', NTFY='https://ntfy.sh/'+TOPIC;
 let manual=[],finishedMs=null,raceId='r0',myRace=null,teamsMsg={},live=false,lastSent='';
+const DEV=Math.random().toString(36).slice(2,10);
 const TOTAL=8;
 const VALID=new Set(LOCKS.map(l=>l.id));
-function myState(){return {t:'prog',race:myRace,team:team,solved:Object.keys(solved),done:finishedMs!==null,ms:finishedMs,started:t0||null}}
+function myState(){return {t:'prog',dev:DEV,race:myRace,team:team,solved:Object.keys(solved),done:finishedMs!==null,ms:finishedMs,started:t0||null}}
 function publish(obj){fetch(NTFY,{method:'POST',body:JSON.stringify(obj)}).catch(()=>{})}
 function pushPresence(){if(!team)return;if(!myRace)myRace=raceId;const st=myState();const j=JSON.stringify(st);if(j===lastSent)return;lastSent=j;publish(st);ingest(st);renderRace()}
 function ingest(m){
@@ -263,7 +264,8 @@ function ingest(m){
   if(m.t==='reset'&&typeof m.race==='string'){if(m.race!==raceId){raceId=m.race;teamsMsg={}}return}
   if(m.t!=='prog'||typeof m.team!=='string'||!m.team||m.race!==raceId)return;
   const name=m.team.slice(0,24),k=name.toLowerCase();
-  const e=teamsMsg[k]||(teamsMsg[k]={name,set:new Set(),done:false,ms:null,started:null});
+  const e=teamsMsg[k]||(teamsMsg[k]={name,set:new Set(),devs:new Set(),done:false,ms:null,started:null});
+  if(typeof m.dev==='string')e.devs.add(m.dev.slice(0,12));
   (Array.isArray(m.solved)?m.solved:[]).forEach(id=>{if(VALID.has(id))e.set.add(id)});
   if(m.done){e.done=true;const ms=+m.ms;if(ms>0&&(!e.ms||ms<e.ms))e.ms=ms}
   const st=+m.started;if(st>0&&(!e.started||st<e.started))e.started=st;
@@ -279,7 +281,7 @@ function connectRace(){
 }
 function raceRows(){
   const g={};
-  Object.values(teamsMsg).forEach(e=>{g[e.name.toLowerCase()]={name:e.name,locks:Math.min(TOTAL,e.set.size),done:e.done,ms:e.ms,started:e.started,me:!!team&&e.name.toLowerCase()===team.toLowerCase()}});
+  Object.values(teamsMsg).forEach(e=>{g[e.name.toLowerCase()]={name:e.name,players:e.devs.size,locks:Math.min(TOTAL,e.set.size),done:e.done,ms:e.ms,started:e.started,me:!!team&&e.name.toLowerCase()===team.toLowerCase()}});
   manual.forEach(m=>{const k=m.name.toLowerCase();if(!g[k])g[k]={name:m.name,locks:m.locks,done:m.locks>=TOTAL,ms:m.ms,started:m.started,me:false}});
   const rows=Object.values(g);
   rows.sort((a,b)=>(b.done-a.done)||(a.done&&b.done?a.ms-b.ms:0)||(b.locks-a.locks));
@@ -288,8 +290,9 @@ function raceRows(){
 function timeOf(r){if(r.done&&r.ms)return fmt(Math.floor(r.ms/1000));if(r.started)return fmt(Math.floor((Date.now()-r.started)/1000));return '–'}
 function renderRace(){
   const rows=raceRows();
+  if(team){const mine=teamsMsg[team.toLowerCase()];const n=mine?mine.devs.size:1;$('teamPill').textContent='Team: '+team+(n>1?` · ${n} players`:'');}
   const head=`<h3>Live race <span class="dot ${live?'on':''}"></span></h3>`;
-  const body=rows.length?rows.map((r,i)=>`<div class="rrow ${r.me?'me':''}"><span>${i+1}.</span><span>${esc(r.name)}${r.me?' (you)':''}</span><span class="rbar"><i style="width:${Math.round(r.locks/TOTAL*100)}%"></i></span><span>${r.locks}/${TOTAL} · ${timeOf(r)}</span></div>`).join(''):'<div class="muted" style="padding:8px 0">No teams yet.</div>';
+  const body=rows.length?rows.map((r,i)=>`<div class="rrow ${r.me?'me':''}"><span>${i+1}.</span><span>${esc(r.name)}${r.me?' (you)':''}${r.players>1?` · ${r.players} players`:''}</span><span class="rbar"><i style="width:${Math.round(r.locks/TOTAL*100)}%"></i></span><span>${r.locks}/${TOTAL} · ${timeOf(r)}</span></div>`).join(''):'<div class="muted" style="padding:8px 0">No teams yet.</div>';
   ['racePanelHub','racePanelWin','racePanelHost'].forEach(id=>{const el=$(id);if(el)el.innerHTML=head+body});
 }
 function renderManual(){
