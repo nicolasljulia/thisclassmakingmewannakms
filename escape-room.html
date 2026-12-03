@@ -73,9 +73,9 @@ input[type=text]{font:inherit;padding:12px 14px;border:2px solid #d9cbb6;border-
 @media (min-width:700px){.locks{grid-template-columns:repeat(4,1fr)}}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#c9b89f;vertical-align:middle;margin-left:6px}
 .dot.on{background:#2E7D4F}
-#runner{transform:translate(110px,210px)}
-#runner.go{animation:run 2.6s ease-in forwards}
-@keyframes run{0%{transform:translate(110px,210px)}100%{transform:translate(640px,210px)}}
+#runner{transform:translate(0px,60px)}
+#runner.go{animation:escape 3.4s ease-in-out forwards}
+@keyframes escape{0%{transform:translate(0px,60px)}15%{transform:translate(0px,60px)}45%{transform:translate(0px,0px)}60%{transform:translate(0px,0px)}100%{transform:translate(560px,0px)}}
 .tb.taken{background:#ECE7DF;color:#8A8F96;border-color:#ddd2c2}
 .tb small{display:block;font-size:13px;margin-top:2px}
 </style>
@@ -126,7 +126,14 @@ input[type=text]{font:inherit;padding:12px 14px;border:2px solid #d9cbb6;border-
 
 <section class="screen" id="win">
   <div class="panel center win">
-    <svg id="escapeArt" viewBox="0 0 600 220" width="100%" style="max-width:560px" aria-label="A red figure escaping through an open door"><rect x="40" y="30" width="110" height="180" rx="6" fill="#1B3A57"/><rect x="50" y="40" width="90" height="170" fill="#F6EBDD"/><path d="M50 40 L95 55 L95 225 L50 210 Z" fill="#2F7F86"/><circle cx="88" cy="130" r="4" fill="#E7B33E"/><line x1="0" y1="210" x2="600" y2="210" stroke="#c9b89f" stroke-width="4"/><image id="runner" href="escapee.png" x="0" y="-62" width="200" height="62"/></svg>
+    <svg id="escapeArt" viewBox="0 0 600 200" width="100%" style="max-width:560px" aria-label="A red figure climbing out of a hole in the ground and running away">
+<defs><clipPath id="aboveGround"><rect x="0" y="0" width="600" height="160"/></clipPath></defs>
+<rect x="0" y="160" width="600" height="40" fill="#D9C3A0"/>
+<line x1="0" y1="160" x2="600" y2="160" stroke="#B89B72" stroke-width="4"/>
+<ellipse cx="190" cy="161" rx="118" ry="14" fill="#3B2A1A"/>
+<path d="M60 160 Q75 138 98 160 Z M285 160 Q305 134 330 160 Z" fill="#B89B72"/>
+<g clip-path="url(#aboveGround)"><g id="runner"><image href="escapee.png" x="90" y="118" width="200" height="40"/></g></g>
+</svg>
     <div class="ar">ممتاز جدًّا!</div>
     <h2>You escaped!</h2>
     <p id="winText"></p>
