@@ -103,7 +103,7 @@ input[type=text]{font:inherit;padding:12px 14px;border:2px solid #d9cbb6;border-
   <div class="locks" id="locks"></div>
   <div class="panel center" style="margin-top:16px">
         <div class="slots" id="slots"></div>
-    <button class="btn alt" id="toFinal" disabled>Enter the password</button>
+    <button class="btn alt" id="toFinal" disabled>Enter the password</button> <button class="btn" id="leaveTeam" style="background:#8A8F96">Leave team</button>
   </div>
 </section>
 
@@ -275,6 +275,12 @@ function pushPresence(){if(!team)return;if(!myRace)myRace=raceId;const st=myStat
 function ingest(m){
   if(!m||typeof m!=='object')return;
   if(m.t==='reset'&&typeof m.race==='string'){if(m.race!==raceId){raceId=m.race;teamsMsg={}}return}
+  if((m.t==='leave'||m.t==='kick')&&typeof m.team==='string'&&m.race===raceId){
+    const k=m.team.slice(0,24).toLowerCase(),e=teamsMsg[k];
+    if(m.t==='leave'&&e&&typeof m.dev==='string'){e.devs.delete(m.dev.slice(0,12));if(e.devs.size===0)delete teamsMsg[k]}
+    if(m.t==='kick'){delete teamsMsg[k];if(team&&team.toLowerCase()===k&&myRace===raceId)resetLocal()}
+    return;
+  }
   if(m.t!=='prog'||typeof m.team!=='string'||!m.team||m.race!==raceId)return;
   const name=m.team.slice(0,24),k=name.toLowerCase();
   const e=teamsMsg[k]||(teamsMsg[k]={name,set:new Set(),devs:new Set(),done:false,ms:null,started:null});
@@ -307,7 +313,10 @@ function renderRace(){
   if(team){const mine=teamsMsg[team.toLowerCase()];const n=mine?mine.devs.size:1;$('teamPill').textContent='Team: '+team+(n>1?` · ${n} players`:'');}
   const head=`<h3>Live race <span class="dot ${live?'on':''}"></span></h3>`;
   const body=rows.length?rows.map((r,i)=>`<div class="rrow ${r.me?'me':''}"><span>${i+1}.</span><span>${esc(r.name)}${r.me?' (you)':''}${r.players>1?` · ${r.players} players`:''}</span><span class="rbar"><i style="width:${Math.round(r.locks/TOTAL*100)}%"></i></span><span>${r.locks}/${TOTAL} · ${timeOf(r)}</span></div>`).join(''):'<div class="muted" style="padding:8px 0">No teams yet.</div>';
-  ['racePanelHub','racePanelWin','racePanelHost'].forEach(id=>{const el=$(id);if(el)el.innerHTML=head+body});
+  ['racePanelHub','racePanelWin'].forEach(id=>{const el=$(id);if(el)el.innerHTML=head+body});
+  const hostEl=$('racePanelHost');
+  if(hostEl){hostEl.innerHTML=head+(rows.length?rows.map((r,i)=>`<div class="rrow"><span>${i+1}.</span><span>${esc(r.name)}${r.players>1?` · ${r.players} players`:''} <button class="mini" data-kick="${esc(r.name)}">remove</button></span><span class="rbar"><i style="width:${Math.round(r.locks/TOTAL*100)}%"></i></span><span>${r.locks}/${TOTAL} · ${timeOf(r)}</span></div>`).join(''):'<div class="muted" style="padding:8px 0">No teams yet.</div>');
+    hostEl.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{const name=b.dataset.kick;manual=manual.filter(x=>x.name.toLowerCase()!==name.toLowerCase());const m={t:'kick',race:raceId,team:name};publish(m);ingest(m);renderManual();renderRace()});}
 }
 function renderManual(){
   $('manualPanel').innerHTML=`<h3 style="margin-top:0">Track a team by hand</h3><div class="teams" style="margin:8px 0">${TEAMS.map(([en])=>`<button class="mini" data-add="Team ${en}">+ Team ${en}</button>`).join('')}</div>`+manual.map((m,i)=>`<div class="mrow"><b style="min-width:150px">${esc(m.name)}</b><button class="mini" data-dec="${i}">−1</button><button class="mini" data-inc="${i}">+1 lock</button><span>${m.locks}/${TOTAL}</span><button class="mini" data-del="${i}">remove</button></div>`).join('');
@@ -316,6 +325,8 @@ function renderManual(){
   $('manualPanel').querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{const m=manual[+b.dataset.dec];if(m.locks>0){m.locks--;m.ms=null}renderManual();renderRace()});
   $('manualPanel').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{manual.splice(+b.dataset.del,1);renderManual();renderRace()});
 }
+function resetLocal(){clearInterval(timer);timer=null;team='';solved={};finishedMs=null;t0=0;lastSent='';picked='';myRace=null;$('teamPill').textContent='Team: –';$('clock').textContent='0:00';renderHub();lastPickSig='';renderPick();$('go').disabled=true;show('start')}
+$('leaveTeam').onclick=()=>{if(!team)return;const m={t:'leave',dev:DEV,race:myRace,team:team};publish(m);ingest(m);resetLocal();renderRace()};
 let resetArm=false;
 $('hostBtn').onclick=()=>{renderManual();renderRace();show('host')};
 $('newRace').onclick=()=>{if(!resetArm){resetArm=true;$('newRace').textContent='Tap again to clear the board';setTimeout(()=>{resetArm=false;$('newRace').textContent='Start a new race'},4000);return}resetArm=false;$('newRace').textContent='Start a new race';const m={t:'reset',race:'r'+Date.now()};publish(m);ingest(m);renderRace()};
