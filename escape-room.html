@@ -71,6 +71,11 @@ input[type=text]{font:inherit;padding:12px 14px;border:2px solid #d9cbb6;border-
 .mrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid #efe4d3}
 .mini{background:#fff;border:2px solid #e3d5bf;padding:6px 12px;font-size:15px;color:var(--ink)}
 @media (min-width:700px){.locks{grid-template-columns:repeat(4,1fr)}}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#c9b89f;vertical-align:middle;margin-left:6px}
+.dot.on{background:#2E7D4F}
+#runner{transform:translate(110px,210px)}
+#runner.go{animation:run 2.6s ease-in forwards}
+@keyframes run{0%{transform:translate(110px,210px)}100%{transform:translate(640px,210px)}}
 </style>
 </head>
 <body>
@@ -83,13 +88,6 @@ input[type=text]{font:inherit;padding:12px 14px;border:2px solid #d9cbb6;border-
 <section class="screen on" id="start">
   <div class="panel">
     <h2 style="margin-top:0">You're locked in.</h2>
-    <p>Open all eight locks to escape. Each lock tests one part of what we learned this semester. Every lock has five hard questions, and you need all five right to open it. Each open lock gives you a secret letter. Put the eight letters in order to spell the password and escape.</p>
-    <ol class="howto">
-      <li>Work as a team on one phone or laptop.</li>
-      <li>Open the locks in any order.</li>
-      <li>A wrong answer shows a hint. Fix it and check again.</li>
-      <li>The fastest team to escape wins.</li>
-    </ol>
     <h3 style="margin-bottom:6px">Pick your team</h3>
     <div class="teams" id="teamPick"></div>
     
@@ -126,6 +124,7 @@ input[type=text]{font:inherit;padding:12px 14px;border:2px solid #d9cbb6;border-
 
 <section class="screen" id="win">
   <div class="panel center win">
+    <svg id="escapeArt" viewBox="0 0 600 220" width="100%" style="max-width:560px" aria-label="A figure running out of an open door"><rect x="40" y="30" width="110" height="180" rx="6" fill="#1B3A57"/><rect x="50" y="40" width="90" height="170" fill="#F6EBDD"/><path d="M50 40 L95 55 L95 225 L50 210 Z" fill="#2F7F86"/><circle cx="88" cy="130" r="4" fill="#E7B33E"/><line x1="0" y1="210" x2="600" y2="210" stroke="#c9b89f" stroke-width="4"/><g id="runner"><circle cx="0" cy="-118" r="14" fill="#E2674A"/><path d="M0 -102 L0 -55 M0 -90 L-22 -70 M0 -90 L24 -100 M0 -55 L-20 -18 M0 -55 L22 -22" stroke="#E2674A" stroke-width="10" stroke-linecap="round" fill="none"/></g></svg>
     <div class="ar">ممتاز جدًّا!</div>
     <h2>You escaped!</h2>
     <p id="winText"></p>
@@ -136,6 +135,7 @@ input[type=text]{font:inherit;padding:12px 14px;border:2px solid #d9cbb6;border-
 <section class="screen" id="host">
   <button class="back" id="backStart">← Back</button>
   <div class="panel race big" id="racePanelHost"></div>
+  <div class="panel"><button class="btn" id="newRace">Start a new race</button></div>
   <div class="panel" id="manualPanel"></div>
 </section>
 
@@ -232,6 +232,7 @@ function openLock(id){
   };
   show('lockScreen');
 }
+function playEscape(){const r=document.getElementById('runner');if(!r)return;r.classList.remove('go');void r.getBoundingClientRect();r.classList.add('go')}
 let ans=[];
 function renderFinal(){
   const pool=window._pool||(window._pool=shuffle(PASS.map((l,i)=>({l,i}))));
@@ -249,28 +250,45 @@ function renderPick(){
 }
 renderPick();
 
-// ---- live race ----
-let room=null,peers=[],manual=[],finishedMs=null;
+// ---- live race (shared over ntfy.sh, works on any device) ----
+const TOPIC='ar1011-escape-nj-r7q2k9x', NTFY='https://ntfy.sh/'+TOPIC;
+let manual=[],finishedMs=null,raceId='r0',myRace=null,teamsMsg={},live=false,lastSent='';
 const TOTAL=8;
-function myState(){return {team:team,locks:Object.keys(solved).length,solved:Object.keys(solved),done:finishedMs!==null,ms:finishedMs,started:t0||null}}
 const VALID=new Set(LOCKS.map(l=>l.id));
-function syncTeam(){if(!team)return;let added=false;peers.forEach(p=>{const r=p.presence&&p.presence.race;if(!r||p.sameTab||typeof r.team!=='string'||r.team.toLowerCase()!==team.toLowerCase()||!Array.isArray(r.solved))return;r.solved.forEach(id=>{if(VALID.has(id)&&!solved[id]){solved[id]=true;added=true}})});if(added){renderHub();pushPresence()}}
-function pushPresence(){if(room&&team){room.presence({race:myState()}).catch(()=>{})}}
+function myState(){return {t:'prog',race:myRace,team:team,solved:Object.keys(solved),done:finishedMs!==null,ms:finishedMs,started:t0||null}}
+function publish(obj){fetch(NTFY,{method:'POST',body:JSON.stringify(obj)}).catch(()=>{})}
+function pushPresence(){if(!team)return;if(!myRace)myRace=raceId;const st=myState();const j=JSON.stringify(st);if(j===lastSent)return;lastSent=j;publish(st);ingest(st);renderRace()}
+function ingest(m){
+  if(!m||typeof m!=='object')return;
+  if(m.t==='reset'&&typeof m.race==='string'){if(m.race!==raceId){raceId=m.race;teamsMsg={}}return}
+  if(m.t!=='prog'||typeof m.team!=='string'||!m.team||m.race!==raceId)return;
+  const name=m.team.slice(0,24),k=name.toLowerCase();
+  const e=teamsMsg[k]||(teamsMsg[k]={name,set:new Set(),done:false,ms:null,started:null});
+  (Array.isArray(m.solved)?m.solved:[]).forEach(id=>{if(VALID.has(id))e.set.add(id)});
+  if(m.done){e.done=true;const ms=+m.ms;if(ms>0&&(!e.ms||ms<e.ms))e.ms=ms}
+  const st=+m.started;if(st>0&&(!e.started||st<e.started))e.started=st;
+  if(team&&k===team.toLowerCase()&&myRace===raceId){let added=false;e.set.forEach(id=>{if(!solved[id]){solved[id]=true;added=true}});if(added){renderHub();pushPresence()}}
+}
+function connectRace(){
+  try{
+    const es=new EventSource(NTFY+'/sse?since=12h');
+    es.onopen=()=>{live=true;renderRace()};
+    es.onmessage=ev=>{try{const d=JSON.parse(ev.data);if(d&&d.event==='message'&&typeof d.message==='string'){ingest(JSON.parse(d.message));renderRace()}}catch(e){}};
+    es.onerror=()=>{live=false;renderRace()};
+  }catch(e){live=false}
+}
 function raceRows(){
   const g={};
-  const addRow=(name,solvedIds,locks,done,ms,started,me,manualRow)=>{const k=name.toLowerCase();const e=g[k]||(g[k]={name,set:new Set(),locks:0,done:false,ms:null,started:null,me:false,manual:false});(solvedIds||[]).forEach(id=>{if(VALID.has(id))e.set.add(id)});e.locks=Math.max(e.locks,e.set.size,locks||0);if(done){e.done=true;if(ms&&(!e.ms||ms<e.ms))e.ms=ms}if(started&&(!e.started||started<e.started))e.started=started;if(me)e.me=true;if(manualRow)e.manual=true};
-  peers.forEach(p=>{const r=p.presence&&p.presence.race;if(r&&typeof r.team==='string'&&r.team)addRow(r.team.slice(0,24),Array.isArray(r.solved)?r.solved:[],Math.max(0,Math.min(TOTAL,+r.locks||0)),!!r.done,+r.ms||null,+r.started||null,p.isMe&&p.sameTab)});
-  if(team)addRow(team,Object.keys(solved),0,finishedMs!==null,finishedMs,t0,true);
-  manual.forEach(m=>addRow(m.name,[],m.locks,m.locks>=TOTAL,m.ms,m.started,false,true));
-  const rows=Object.values(g).map(e=>({...e,locks:Math.min(TOTAL,e.locks)}));
+  Object.values(teamsMsg).forEach(e=>{g[e.name.toLowerCase()]={name:e.name,locks:Math.min(TOTAL,e.set.size),done:e.done,ms:e.ms,started:e.started,me:!!team&&e.name.toLowerCase()===team.toLowerCase()}});
+  manual.forEach(m=>{const k=m.name.toLowerCase();if(!g[k])g[k]={name:m.name,locks:m.locks,done:m.locks>=TOTAL,ms:m.ms,started:m.started,me:false}});
+  const rows=Object.values(g);
   rows.sort((a,b)=>(b.done-a.done)||(a.done&&b.done?a.ms-b.ms:0)||(b.locks-a.locks));
   return rows;
 }
 function timeOf(r){if(r.done&&r.ms)return fmt(Math.floor(r.ms/1000));if(r.started)return fmt(Math.floor((Date.now()-r.started)/1000));return '–'}
 function renderRace(){
   const rows=raceRows();
-  const live=room&&room.connected();
-  const head=`<h3>Live race</h3>`;
+  const head=`<h3>Live race <span class="dot ${live?'on':''}"></span></h3>`;
   const body=rows.length?rows.map((r,i)=>`<div class="rrow ${r.me?'me':''}"><span>${i+1}.</span><span>${esc(r.name)}${r.me?' (you)':''}</span><span class="rbar"><i style="width:${Math.round(r.locks/TOTAL*100)}%"></i></span><span>${r.locks}/${TOTAL} · ${timeOf(r)}</span></div>`).join(''):'<div class="muted" style="padding:8px 0">No teams yet.</div>';
   ['racePanelHub','racePanelWin','racePanelHost'].forEach(id=>{const el=$(id);if(el)el.innerHTML=head+body});
 }
@@ -281,18 +299,20 @@ function renderManual(){
   $('manualPanel').querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{const m=manual[+b.dataset.dec];if(m.locks>0){m.locks--;m.ms=null}renderManual();renderRace()});
   $('manualPanel').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{manual.splice(+b.dataset.del,1);renderManual();renderRace()});
 }
+let resetArm=false;
 $('hostBtn').onclick=()=>{renderManual();renderRace();show('host')};
+$('newRace').onclick=()=>{if(!resetArm){resetArm=true;$('newRace').textContent='Tap again to clear the board';setTimeout(()=>{resetArm=false;$('newRace').textContent='Start a new race'},4000);return}resetArm=false;$('newRace').textContent='Start a new race';const m={t:'reset',race:'r'+Date.now()};publish(m);ingest(m);renderRace()};
 $('backStart').onclick=()=>show(team?'hub':'start');
 setInterval(renderRace,1000);
-(async()=>{try{if(window.claude&&typeof window.claude.use==='function'){room=await claude.use('room');if(room){room.onPeers(ch=>{peers=ch.peers;syncTeam();renderRace()},()=>{renderRace()});room.onConnection(()=>{pushPresence();renderRace()},()=>{})}}}catch(e){room=null}renderRace()})();
+connectRace();renderRace();
 
-$('go').onclick=()=>{team=(picked||'Team ?').slice(0,24);$('teamPill').textContent='Team: '+team;t0=Date.now();timer=setInterval(()=>$('clock').textContent=fmt(Math.floor((Date.now()-t0)/1000)),1000);renderHub();pushPresence();renderRace();show('hub')};
+$('go').onclick=()=>{team=(picked||'Team ?').slice(0,24);myRace=raceId;$('teamPill').textContent='Team: '+team;t0=Date.now();timer=setInterval(()=>$('clock').textContent=fmt(Math.floor((Date.now()-t0)/1000)),1000);renderHub();pushPresence();renderRace();show('hub')};
 $('backHub').onclick=$('backHub2').onclick=()=>show('hub');
 $('toFinal').onclick=()=>{ans=[];renderFinal();$('finalFb').textContent='';show('final')};
 $('clearAns').onclick=()=>{ans=[];renderFinal();$('finalFb').textContent=''};
 $('checkAns').onclick=()=>{
   const word=ans.map(i=>window._pool[i].l).join('');
-  if(word==='ممتازجدا'){clearInterval(timer);finishedMs=Date.now()-t0;pushPresence();renderRace();const s=Math.floor(finishedMs/1000);$('winText').innerHTML=`<b>${esc(team)}</b> escaped in <b>${fmt(s)}</b>. The password was <span class="ar" style="font-size:28px">ممتاز جدًّا</span>, “very excellent.”`;show('win')}
+  if(word==='ممتازجدا'){clearInterval(timer);finishedMs=Date.now()-t0;pushPresence();renderRace();const s=Math.floor(finishedMs/1000);playEscape();$('winText').innerHTML=`<b>${esc(team)}</b> escaped in <b>${fmt(s)}</b>. The password was <span class="ar" style="font-size:28px">ممتاز جدًّا</span>, “very excellent.”`;show('win')}
   else{$('finalFb').className='fb bad';$('finalFb').textContent=ans.length<8?'Use all eight letters.':'Not quite. Clear and try another order.'}
 };
 </script>
