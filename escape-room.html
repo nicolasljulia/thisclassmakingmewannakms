@@ -76,6 +76,8 @@ input[type=text]{font:inherit;padding:12px 14px;border:2px solid #d9cbb6;border-
 #runner{transform:translate(110px,210px)}
 #runner.go{animation:run 2.6s ease-in forwards}
 @keyframes run{0%{transform:translate(110px,210px)}100%{transform:translate(640px,210px)}}
+.tb.taken{background:#ECE7DF;color:#8A8F96;border-color:#ddd2c2}
+.tb small{display:block;font-size:13px;margin-top:2px}
 </style>
 </head>
 <body>
@@ -89,7 +91,7 @@ input[type=text]{font:inherit;padding:12px 14px;border:2px solid #d9cbb6;border-
   <div class="panel">
     <h2 style="margin-top:0">You're locked in.</h2>
     <h3 style="margin-bottom:6px">Pick your team</h3>
-    <div class="teams" id="teamPick"></div>
+    <div class="teams" id="teamPick" style="margin-bottom:14px"></div>
     
     <button class="btn" id="go" disabled>Start the clock</button> <button class="btn alt" id="hostBtn">Show the live race board</button>
   </div>
@@ -244,9 +246,13 @@ function renderFinal(){
 const TEAMS=[['Falafel','الفلافل'],['Hummus','الحمّص'],['Shawarma','الشاورما'],['Kunafa','الكنافة'],['Baklava','البقلاوة'],['Zaatar','الزعتر'],['Tabbouleh','التبّولة'],['Mansaf','المنسف']];
 let picked='';
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+let armed='',lastPickSig='';
+function takenInfo(n){let e=null;try{e=teamsMsg[n.toLowerCase()]}catch(x){}return e?Math.max(1,e.devs.size):0}
 function renderPick(){
-  $('teamPick').innerHTML=TEAMS.map(([en,ar])=>`<button class="tb ${picked==='Team '+en?'sel':''}" data-n="Team ${en}"><span class="ar">فريق ${ar}</span>Team ${en}</button>`).join('');
-  document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>{picked=b.dataset.n;renderPick();$('go').disabled=false});
+  const sig=TEAMS.map(([en])=>takenInfo('Team '+en)).join(',')+'|'+picked+'|'+armed;
+  if(sig===lastPickSig)return;lastPickSig=sig;
+  $('teamPick').innerHTML=TEAMS.map(([en,ar])=>{const n='Team '+en,k=takenInfo(n);const label=armed===n?'Tap again to join':(k?`Taken · ${k} playing`:'');return `<button class="tb ${picked===n?'sel':''} ${k&&picked!==n?'taken':''}" data-n="${n}"><span class="ar">فريق ${ar}</span>${n}${label?`<small>${label}</small>`:''}</button>`}).join('');
+  document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>{const n=b.dataset.n;if(takenInfo(n)&&picked!==n&&armed!==n){armed=n;renderPick();setTimeout(()=>{if(armed===n){armed='';renderPick()}},4000);return}armed='';picked=n;renderPick();$('go').disabled=false});
 }
 renderPick();
 
@@ -290,6 +296,7 @@ function raceRows(){
 function timeOf(r){if(r.done&&r.ms)return fmt(Math.floor(r.ms/1000));if(r.started)return fmt(Math.floor((Date.now()-r.started)/1000));return '–'}
 function renderRace(){
   const rows=raceRows();
+  if(!team)renderPick();
   if(team){const mine=teamsMsg[team.toLowerCase()];const n=mine?mine.devs.size:1;$('teamPill').textContent='Team: '+team+(n>1?` · ${n} players`:'');}
   const head=`<h3>Live race <span class="dot ${live?'on':''}"></span></h3>`;
   const body=rows.length?rows.map((r,i)=>`<div class="rrow ${r.me?'me':''}"><span>${i+1}.</span><span>${esc(r.name)}${r.me?' (you)':''}${r.players>1?` · ${r.players} players`:''}</span><span class="rbar"><i style="width:${Math.round(r.locks/TOTAL*100)}%"></i></span><span>${r.locks}/${TOTAL} · ${timeOf(r)}</span></div>`).join(''):'<div class="muted" style="padding:8px 0">No teams yet.</div>';
