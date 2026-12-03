@@ -250,7 +250,7 @@ function renderFinal(){
   document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(ans.includes(i)||ans.length>=8)return;ans.push(i);renderFinal()});
 }
 
-const TEAMS=[['Falafel','الفلافل'],['Hummus','الحمّص'],['Shawarma','الشاورما'],['Kunafa','الكنافة'],['Baklava','البقلاوة'],['Zaatar','الزعتر'],['Tabbouleh','التبّولة'],['Mansaf','المنسف']];
+const TEAMS=[['Falafel','الفلافل'],['Hummus','الحمّص'],['Shawarma','الشاورما'],['Kunafa','الكنافة'],['Baklava','البقلاوة'],['Zaatar','الزعتر'],['Tabbouleh','التبّولة'],['Mansaf','المنسف'],['Israel','إسرائيل'],['Iran','إيران']];
 let picked='';
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 let armed='',lastPickSig='';
