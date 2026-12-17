@@ -2980,7 +2980,7 @@ const QUIZ_CATEGORIES = [
   {id:'hollow', label:'Hollow Verbs', desc:'Stem vowel and weak middle radical in نام, سار, قال, كان.'},
   {id:'masdar', label:'Verbal Noun', desc:'Match a verb to its masdar.'},
   {id:'connectors', label:'Connectors', desc:'و, أو, أم, لكن, فَ: which one and why?'},
-  {id:'finalexam', label:'Final Exam Practice (120 questions)', desc:'A full-length mixed exam over the whole course, graded automatically. Choose whether the right answer is shown right after each question.'},
+  {id:'finalexam', label:'Final Exam Practice (120 questions)', desc:'A hard, full-length exam over the whole course: look-alike vocabulary choices, spelling, lots of grammar, and reading passages. Graded automatically; choose whether the right answer shows right after each question.'},
   {id:'lesson5', label:'Lesson 5 Quiz', desc:'16 mixed questions: Lesson 5 vocabulary, seasons and weather, accusative nouns, the absolute object, case after بِسَبَبِ and بِالنِّسْبةِ, the verbal noun.'},
   {id:'accusative', label:'Accusative and Absolute Object', desc:'Which word is accusative? Fill in the masdar of the absolute object; tanween fatha.'},
   {id:'lesson4', label:'Lesson 4 Exam', desc:'20 mixed questions: Lesson 4 vocabulary, present tense, the verbal sentence, verb forms, hamza, hollow verbs, kaana, and review of Lessons 1 to 3.'},
@@ -3375,80 +3375,307 @@ function genLesson5Questions(n){
 /* ============================================================
    FINAL EXAM PRACTICE: 120 mixed multiple-choice questions, auto-graded
    ============================================================ */
-const FINAL_LAYSA = [
-  ['أَنا طالِبٌ','لَسْتُ طالِباً',['لَيْسَ طالِباً','لَسْتُ طالِبٌ'],'لَسْتُ is "I am not"; the predicate is accusative'],
-  ['هِيَ مَشْغُولةٌ','هِيَ لَيْسَتْ مَشْغُولةً',['هِيَ لَيْسَ مَشْغُولةً','هِيَ لَسْتُ مَشْغُولةً'],'لَيْسَتْ for "she"; the predicate is accusative'],
-  ['نَحْنُ فِي البَيْتِ','نَحْنُ لَسْنا فِي البَيْتِ',['نَحْنُ لَيْسُوا فِي البَيْتِ','نَحْنُ لَسْتُمْ فِي البَيْتِ'],'لَسْنا is "we are not"'],
-  ['هُمْ مِصْرِيُّونَ','هُمْ لَيْسُوا مِصْرِيِّينَ',['هُمْ لَيْسَ مِصْرِيِّينَ','هُمْ لَيْسُوا مِصْرِيُّونَ'],'لَيْسُوا for "they (m.)"; the predicate is accusative, so the plural ends in ـِينَ'],
-  ['الطَّقْسُ بارِدٌ','لَيْسَ الطَّقْسُ بارِداً',['لَيْسَتِ الطَّقْسُ بارِداً','لَيْسَ الطَّقْسُ بارِدٌ'],'masculine subject, so لَيْسَ; the predicate is accusative']
+/* ---- Final exam content: close distractors, passages, spelling, grammar banks ---- */
+const FINAL_PASSAGES = [
+ {text:'صَدِيقِي سامِي، أَكْتُبُ هَذِهِ الرِّسالةَ مِنَ القاهِرةِ، حَيْثُ أَدْرُسُ فِي كُلِّيّةِ الهَنْدَسةِ. كُنْتُ فِي مَدْرَسةٍ ابْتِدائِيّةٍ فِي عَمّانَ قَبْلَ الجامِعةِ، وَالآنَ أَسْكُنُ مَعَ خالَتِي وَزَوْجِها. زَوْجُ خالَتِي ضابِطٌ فِي الجَيْشِ وَهُوَ مَشْغُولٌ دائِماً، وَلَكِنْ خالَتِي لا تَعْمَلُ فِي الصَّباحِ. لا أُحِبُّ الطَّقْسَ فِي القاهِرةِ فِي الصَّيْفِ بِسَبَبِ الحَرارةِ. أُسافِرُ إِلَى عَمّانَ أَحْياناً لِأَنَّ أُسْرَتِي هُناكَ.',
+  qs:[
+   ['Why does the writer sometimes travel to Amman?','His family is there.',['His university is there.','His aunt works there.','The weather is better there.'],'The last sentence: لِأَنَّ أُسْرَتِي هُناكَ.'],
+   ['Where was the writer before the university?','In a primary school in Amman',['In a primary school in Cairo','In the college of engineering in Amman','In the army in Cairo'],'كُنْتُ فِي مَدْرَسةٍ ابْتِدائِيّةٍ فِي عَمّانَ قَبْلَ الجامِعةِ.'],
+   ['Whose husband does «زَوْجِها» (her husband) refer to?',"the writer's aunt",["the writer's mother","Sami's aunt","the writer's cousin"],'The ها refers back to خالَتِي.'],
+   ['Which statement is true?',"The writer's aunt's husband is an officer and is always busy.",["The writer's aunt is an officer and is always busy.","The writer's aunt's husband is a student and is always busy.","The writer's aunt's husband is an officer but is never busy."],'زَوْجُ خالَتِي ضابِطٌ فِي الجَيْشِ وَهُوَ مَشْغُولٌ دائِماً.'],
+   ['What does «حَيْثُ» mean in the first sentence?','where',['because','before','sometimes'],'حَيْثُ = where (not in questions).'],
+   ['Why is «الرِّسالةَ» accusative in «أَكْتُبُ هَذِهِ الرِّسالةَ»?','It is the direct object of the verb.',['It is the predicate of a verb of being.','It follows a preposition.','It is an absolute object.'],'The direct object is accusative.']
+  ]},
+ {text:'أُحِبُّ الخَرِيفَ حُبّاً كَبِيراً. الطَّقْسُ فِي الخَرِيفِ جَمِيلٌ جِدّاً وَدَرَجةُ الحَرارةِ لَيْسَتْ عالِيةً. فِي الصَّيْفِ الطَّقْسُ حارٌّ وَالرُّطُوبةُ عالِيةٌ، وَلا أُحِبُّ الصَّيْفَ بِسَبَبِ الحَرارةِ. فِي الشِّتاءِ أَشْعُرُ أَحْياناً بِالوِحْدةِ لِأَنَّ الطَّقْسَ بارِدٌ وَأَصْدِقائِي بَعِيدُونَ عَنِّي. بِالنِّسْبةِ لِي، أَحْسَنُ فَصْلٍ هُوَ الرَّبِيعُ، لِأَنِّي أُسافِرُ كَثِيراً فِي الرَّبِيعِ.',
+  qs:[
+   ['According to the last sentence, which season is best for the writer?','Spring',['Autumn','Summer','Winter'],'أَحْسَنُ فَصْلٍ هُوَ الرَّبِيعُ (even though the writer loves autumn very much).'],
+   ['Why does the writer not like summer?','Because of the heat',['Because of the humidity','Because of the crowding','Because of loneliness'],'بِسَبَبِ الحَرارةِ.'],
+   ['Which statement is true?','In autumn the temperature is not high.',['In autumn the humidity is high.','In summer the temperature is not high.','In winter the weather is hot.'],'دَرَجةُ الحَرارةِ لَيْسَتْ عالِيةً.'],
+   ['«حُبّاً كَبِيراً» in the first sentence is:','an absolute object',['a direct object','the predicate of a nominal sentence','an adverb of time'],'A masdar of the same verb (أُحِبُّ), accusative, with an accusative adjective.'],
+   ['Why does the writer sometimes feel lonely in winter?','The weather is cold and the friends are far away.',['The weather is hot and the friends are far away.','The weather is cold and the friends are angry.','The semester is long and the friends are busy.'],'لِأَنَّ الطَّقْسَ بارِدٌ وَأَصْدِقائِي بَعِيدُونَ عَنِّي.'],
+   ['Why does the writer like spring best?','He travels a lot in spring.',['He studies a lot in spring.','The temperature is not high in spring.','His friends are near in spring.'],'لِأَنِّي أُسافِرُ كَثِيراً فِي الرَّبِيعِ.']
+  ]},
+ {text:'كانَ جَدِّي ضابِطاً فِي الجَيْشِ، وَكانَتْ جَدَّتِي أُسْتاذةً فِي كُلِّيّةِ الطِّبِّ. لَهُمْ أَرْبَعةُ أَبْناءٍ وَثَلاثُ بَناتٍ. أَبِي هُوَ الابْنُ الأَوَّلُ، وَعَمِّي هُوَ الرّابِعُ. أَعْرِفُ أَقارِبِي مِنَ الصُّوَرِ وَالرَّسائِلِ، وَلا أَحْفَظُ أَسْماءَ كُلِّ الأَفْرادِ. تَسْكُنُ عَمَّتِي فِي بَيْرُوتَ، وَيَسْكُنُ أَبْناءُ عَمِّي فِي مَدِينةٍ كَبِيرةٍ قَرِيبةٍ مِنْها.',
+  qs:[
+   ["How many children did the writer's grandparents have?",'Seven',['Four','Three','Six'],'أَرْبَعةُ أَبْناءٍ وَثَلاثُ بَناتٍ = 4 + 3.'],
+   ['Who is the fourth son?',"the writer's paternal uncle",["the writer's father","the writer's maternal uncle","the writer's paternal cousin"],'عَمِّي هُوَ الرّابِعُ; the father is the first.'],
+   ['Which statement is true?','The grandfather was an officer and the grandmother was a professor.',['The grandfather was a professor and the grandmother was an officer.','The grandfather was a doctor and the grandmother was a professor.','Both grandparents were officers.'],'جَدِّي ضابِطاً ... جَدَّتِي أُسْتاذةً.'],
+   ['Why is the verb singular in «يَسْكُنُ أَبْناءُ عَمِّي»?','The verb comes before its subject.',['The subject is feminine.','The subject is dual.','The sentence is negated.'],'A verb that comes first stays singular even with a plural subject.'],
+   ["Where do the writer's cousins live?",'In a big city near Beirut',['In Beirut','In a small city near Beirut','In a big city far from Beirut'],'مِنْها refers to بَيْرُوت, the aunt’s city.'],
+   ['What is the case of «أَبْناءٍ» in «أَرْبَعةُ أَبْناءٍ»?','Genitive',['Accusative','Nominative','Indeclinable'],'After the numbers 3 to 10 the counted noun is plural and genitive.']
+  ]},
+ {text:'أَنا طالِبةٌ فِي كُلِّيّةِ الآدابِ. أَدْرُسُ العَرَبِيّةَ دِراسةً جَيِّدةً لِأَنِّي أُرِيدُ السَّفَرَ إِلَى الشَّرْقِ الأَوْسَطِ. أَحْفَظُ الكَلِماتِ الجَدِيدةَ بِالكِتابةِ وَالقِراءةِ، وَأَسْتَمِعُ إِلَى المُوسِيقَى العَرَبِيّةِ أَحْياناً. زَمِيلَتِي سارة تَتَكَلَّمُ العَرَبِيّةَ كَثِيراً، وَلَكِنْ زَمِيلِي أَحْمَد يَتَكَلَّمُ قَلِيلاً فَقَط.',
+  qs:[
+   ['Why does the writer study Arabic?','She wants to travel to the Middle East.',['She wants to study literature in Cairo.','She likes Arabic music.','Her classmate speaks Arabic.'],'لِأَنِّي أُرِيدُ السَّفَرَ إِلَى الشَّرْقِ الأَوْسَطِ.'],
+   ['Which of these words is a verbal noun (masdar)?','السَّفَرَ',['الكَلِماتِ','زَمِيلَتِي','الشَّرْقِ'],'السَّفَر = traveling, the masdar of سافَرَ.'],
+   ['Which word is the absolute object in the second sentence?','دِراسةً',['جَيِّدةً','العَرَبِيّةَ','السَّفَرَ'],'دِراسةً is the masdar of أَدْرُسُ, accusative; جَيِّدةً is its adjective.'],
+   ['How does she memorize the new words?','By writing and reading',['By writing and listening','By reading and speaking','By traveling and reading'],'بِالكِتابةِ وَالقِراءةِ.'],
+   ['Who speaks Arabic only a little?','Her male classmate Ahmad',['Her female classmate Sarah','The writer','The writer’s teacher'],'زَمِيلِي أَحْمَد يَتَكَلَّمُ قَلِيلاً فَقَط.'],
+   ['What is the case of «القِراءةِ» in «بِالكِتابةِ وَالقِراءةِ»?','Genitive',['Accusative','Nominative','No case (indeclinable)'],'It is joined with الكِتابةِ after the preposition بِـ, so it is genitive.']
+  ]}
 ];
+const FINAL_ROOTS = [
+  ['كِتاب (book)','مَكْتَبة (library)',['مَدْرَسة (school)','مَدِينة (city)','مَشْغُولة (busy, f.)'],'كِتاب and مَكْتَبة share the root ك ت ب.'],
+  ['مَدْرَسة (school)','دِراسة (studying)',['كِتابة (writing)','قِراءة (reading)','سِياسة (politics)'],'مَدْرَسة and دِراسة share the root د ر س.'],
+  ['مُتَرْجِم (translator)','تَرْجَمة (translation)',['تَخَصُّص (specialization)','تَذَكُّر (remembering)','تَدْرِيس (teaching)'],'The root is ت ر ج م.'],
+  ['مُدَرِّس (teacher)','تَدْرِيس (teaching)',['تَرْجَمة (translation)','تَذَكُّر (remembering)','تَخَصُّص (specialization)'],'The root is د ر س (Form II).'],
+  ['سَفَر (traveling)','مُسافِر (traveler)',['مُتَرْجِم (translator)','مُوَظَّف (employee)','مُتَخَصِّص (specialist)'],'The root is س ف ر.'],
+  ['عَمَل (work)','عامِل (worker)',['كاتِب (writer)','ساكِن (resident)','طالِب (student)'],'The root is ع م ل.'],
+  ['كاتِب (writer)','مَكْتُوب (written)',['مَعْرُوف (known)','مَشْغُول (busy)','مَفْهُوم (understood)'],'The root is ك ت ب.'],
+  ['قَرِيب (relative)','أَقارِب (relatives)',['أَصْدِقاء (friends)','أَفْراد (individuals)','أَبْناء (sons)'],'أَقارِب is the plural of قَرِيب.']
+];
+const FINAL_HAMZA_BANK = [
+  ['Which is the correct spelling of "question"?','سُؤال',['سُئال','سُأال','سُوال'],'Hamza after damma sits on a waaw: سُؤال.'],
+  ['Which is the correct spelling of "extended family"?','عائِلة',['عاءِلة','عايِلة','عاؤِلة'],'Hamza after a kasra sits on a yaa seat: ئ.'],
+  ['Which is the correct spelling of "always"?','دائِماً',['دايِماً','دأِماً','داءِماً'],'Hamza with a kasra sits on a yaa seat: دائِماً.'],
+  ['Which is the correct spelling of "names"?','أَسْماء',['أَسْماأ','أَسْمائ','أَسْماى'],'Hamza after a long alif sits alone on the line: أَسْماء.'],
+  ['Which is the correct spelling of "letters" (plural of رِسالة)?','رَسائِل',['رَسايِل','رَسأِل','رَساءِل'],'ئ on a yaa seat after the kasra.'],
+  ['Which is the correct spelling of "evening"?','مَساء',['مَساأ','مَسائ','مَساى'],'Hamza alone on the line after alif: مَساء.'],
+  ['Which is the correct spelling of "primary"?','ابْتِدائِيّ',['ابْتِدايِيّ','ابْتِداءِيّ','ابْتِدأيّ'],'ئ then ي with shadda.'],
+  ['Which is the correct spelling of "what" (with a verb)?','ماذا',['ماذى','ماذه','مادا'],'It ends in a plain alif.'],
+  ['Which is the correct spelling of "when"?','مَتَى',['مَتا','مَتَه','مَتّى'],'It ends in an alif maqSuura (ى).'],
+  ['Which is the correct spelling of "to"?','إِلَى',['إِلَا','إِلَه','إِلاّ'],'إِلَى ends in an alif maqSuura (ى); إِلّا means "except".'],
+  ['Which is the correct spelling of "school"?','مَدْرَسة',['مَدْرَسه','مَدْرَست','مَدْرَسى'],'A feminine noun ends in taa marbuuTa ة.']
+];
+const FINAL_TANWEEN_BANK = [
+  ['Which is the correct indefinite accusative of مَدْرَسة?','مَدْرَسةً',['مَدْرَسةاً','مَدْرَساً','مَدْرَسَتاً'],'On a taa marbuuTa the tanween fatha takes no alif.'],
+  ['Which is the correct indefinite accusative of مَساء?','مَساءً',['مَساءاً','مَسائاً','مَساً'],'After a hamza that follows an alif, no extra alif is written.'],
+  ['Which is the correct indefinite accusative of كَثِير (as an adverb)?','كَثِيراً',['كَثِيرٌ','كَثِيراءً','كَثِيرَةً'],'Tanween fatha plus an alif.'],
+  ['Which is the correct spelling of "my friend (f.)"?','صَدِيقَتِي',['صَدِيقةِي','صَدِيقَهِي','صَدِيقاتِي'],'The taa marbuuTa becomes a regular ت before a possessive ending. (صَدِيقاتِي is "my friends".)'],
+  ['Which is the correct spelling of "my school"?','مَدْرَسَتِي',['مَدْرَسةِي','مَدْرَسَهِي','مَدارِسِي'],'ة becomes ت before the ending.'],
+  ['Which is the correct sound feminine plural of طالِبة?','طالِباتٌ',['طالِبُونَ','طالِبَةاتٌ','طالِبِيّاتٌ'],'Drop the ة and add ـات.'],
+  ['Which is the correct masculine plural of مُوَظَّف in the accusative?','مُوَظَّفِينَ',['مُوَظَّفُونَ','مُوَظَّفاتٍ','مُوَظَّفَيْنِ'],'The sound masculine plural is ـِينَ in the accusative.']
+];
+const FINAL_SENTENCES = [
+  ['يَدْرُسُ الطُّلّابُ العَرَبِيّةَ',['يَدْرُسُونَ الطُّلّابُ العَرَبِيّةَ','يَدْرُسُ الطُّلّابَ العَرَبِيّةَ','يَدْرُسُ الطُّلّابُ العَرَبِيّةُ'],'A verb that comes first is singular; the subject is nominative and the object accusative.'],
+  ['كانَتِ المَدِينةُ كَبِيرةً',['كانَ المَدِينةُ كَبِيرةً','كانَتِ المَدِينةُ كَبِيرةٌ','كانَتِ المَدِينةَ كَبِيرةً'],'كانَ agrees in gender and its predicate is accusative.'],
+  ['لَسْتُ طالِباً جَدِيداً',['لَسْتُ طالِبٌ جَدِيدٌ','لَيْسَ طالِباً جَدِيداً','أَنا لا طالِبٌ جَدِيدٌ'],'لَسْتُ means "I am not"; the predicate is accusative.'],
+  ['صَدِيقَتِي تُسافِرُ إِلَى عَمّانَ',['صَدِيقَتِي يُسافِرُ إِلَى عَمّانَ','صَدِيقَتِي تُسافِرُ إِلَى عَمّانٍ','صَدِيقَتِي تُسافِرِينَ إِلَى عَمّانَ'],'A feminine subject takes تُسافِرُ; عَمّان is a diptote, so the genitive ends in fatha.'],
+  ['هَذِهِ سَيّاراتٌ جَدِيدةٌ',['هَذِهِ سَيّاراتٌ جَدِيداتٌ','هَذا سَيّاراتٌ جَدِيدةٌ','هَذِهِ سَيّاراتٌ جَدِيدٌ'],'A plural of things takes a feminine singular adjective.'],
+  ['نَحْنُ طُلّابٌ أَمْرِيكِيُّونَ',['نَحْنُ طُلّابٌ أَمْرِيكِيّةٌ','نَحْنُ طُلّابٌ أَمْرِيكِيٌّ','نَحْنُ طُلّابٌ أَمْرِيكِيِّينَ'],'People take a plural adjective; the predicate here is nominative, so ـُونَ.'],
+  ['بَيْتُ الأُسْتاذِ كَبِيرٌ',['البَيْتُ الأُسْتاذِ كَبِيرٌ','بَيْتُ الأُسْتاذُ كَبِيرٌ','بَيْتٌ الأُسْتاذِ كَبِيرٌ'],'In an idafa the first term has no ال and no tanween; the second is genitive.'],
+  ['أُحِبُّ كُلِّيّةَ الطِّبِّ',['أُحِبُّ الكُلِّيّةَ الطِّبِّ','أُحِبُّ كُلِّيّةُ الطِّبِّ','أُحِبُّ كُلِّيّةَ الطِّبَّ'],'The first term is the accusative object without ال; the second term is genitive.'],
+  ['لا أَشْرَبُ القَهْوةَ',['لَسْتُ أَشْرَبُ القَهْوةَ','لا أَشْرَبُ القَهْوةُ','لا تَشْرَبُ القَهْوةَ'],'Negate a present-tense verb with لا; the object stays accusative.'],
+  ['فِي الصَّفِّ خَمْسةَ عَشَرَ طالِباً',['فِي الصَّفِّ خَمْسةَ عَشَرَ طُلّابٍ','فِي الصَّفِّ خَمْسةَ عَشَرَ طالِبٌ','فِي الصَّفِّ خَمْسةَ عَشَرَ طالِبٍ'],'After 11 to 99 the counted noun is singular and accusative.'],
+  ['أَشْعُرُ بِالوِحْدةِ بِسَبَبِ الازْدِحامِ',['أَشْعُرُ الوِحْدةَ بِسَبَبِ الازْدِحامِ','أَشْعُرُ بِالوِحْدةُ بِسَبَبِ الازْدِحامِ','أَشْعُرُ بِالوِحْدةِ بِسَبَبِ الازْدِحامُ'],'بِـ and بِسَبَبِ are followed by the genitive.'],
+  ['الطَّقْسُ بارِدٌ جِدّاً فِي الشِّتاءِ',['الطَّقْسُ بارِدٌ جِدٌّ فِي الشِّتاءِ','الطَّقْسُ بارِدةٌ جِدّاً فِي الشِّتاءِ','الطَّقْسُ بارِدٌ جِدّاً فِي الشِّتاءُ'],'الطَّقْس is masculine; جِدّاً is an adverb in the accusative; الشِّتاءِ is genitive.'],
+  ['دَرَجةُ الحَرارةِ عالِيةٌ',['دَرَجةُ الحَرارةِ عالٍ','دَرَجةُ الحَرارةُ عالِيةٌ','دَرَجةٌ الحَرارةِ عالِيةٌ'],'دَرَجة is feminine, and it is the first term of an idafa.'],
+  ['أَحْسَنُ فَصْلٍ هُوَ الرَّبِيعُ',['الأَحْسَنُ فَصْلٍ هُوَ الرَّبِيعُ','أَحْسَنُ فَصْلاً هُوَ الرَّبِيعُ','أَحْسَنُ فَصْلٍ هُوَ الرَّبِيعَ'],'أَحْسَنُ + indefinite genitive; the predicate الرَّبِيعُ is nominative.'],
+  ['أُحِبُّ الشِّتاءَ حُبّاً كَبِيراً',['أُحِبُّ الشِّتاءَ حُبٌّ كَبِيرٌ','أُحِبُّ الشِّتاءَ حُبّاً كَبِيرٌ','أُحِبُّ الشِّتاءَ الحُبَّ كَبِيراً'],'The absolute object and its adjective are indefinite and accusative.'],
+  ['كُنّا زُمَلاءَ فِي المَدْرَسةِ',['كُنّا زُمَلاءُ فِي المَدْرَسةِ','كُنّا زُمَلاءٍ فِي المَدْرَسةِ','كانَ زُمَلاءَ فِي المَدْرَسةِ'],'The predicate of كان is accusative; زُمَلاء is a diptote, so fatha and no tanween.'],
+  ['تَكْتُبُ الطّالِباتُ الرِّسالةَ',['يَكْتُبْنَ الطّالِباتُ الرِّسالةَ','تَكْتُبْنَ الطّالِباتُ الرِّسالةَ','تَكْتُبُ الطّالِباتُ الرِّسالةُ'],'The verb comes first, so it is singular and feminine.'],
+  ['الطّالِباتُ يَكْتُبْنَ الرِّسالةَ',['الطّالِباتُ تَكْتُبُ الرِّسالةَ','الطّالِباتُ يَكْتُبُونَ الرِّسالةَ','الطّالِباتُ تَكْتُبْنَ الرِّسالةَ'],'With the subject first, the verb agrees: يَكْتُبْنَ for "they (f.)".'],
+  ['هُوَ لَيْسَ فِي البَيْتِ',['هُوَ لَيْسَ فِي البَيْتُ','هُوَ لا فِي البَيْتِ','هُوَ لَيْسَتْ فِي البَيْتِ'],'لَيْسَ for "he"; البَيْتِ is genitive after فِي.'],
+  ['السَّفَرُ إِلَى القاهِرةِ جَمِيلٌ',['السَّفَرُ إِلَى القاهِرةُ جَمِيلٌ','السَّفَرَ إِلَى القاهِرةِ جَمِيلٌ','السَّفَرُ إِلَى القاهِرةِ جَمِيلةٌ'],'A masdar can be the subject; القاهِرةِ is genitive after إِلَى.'],
+  ['أَدْرُسُ فِي مَدْرَسةٍ ابْتِدائِيّةٍ',['أَدْرُسُ فِي مَدْرَسةٍ ابْتِدائِيٍّ','أَدْرُسُ فِي مَدْرَسةً ابْتِدائِيّةً','أَدْرُسُ فِي المَدْرَسةِ ابْتِدائِيّةٍ'],'The adjective agrees in gender, number, case and definiteness.']
+];
+const FINAL_ERRORS = [
+  [['كانَ','الطَّقْسُ','بارِدٌ','فِي الشِّتاءِ'],2,'The predicate of كانَ is accusative: بارِداً.'],
+  [['يَذْهَبُونَ','الطُّلّابُ','إِلَى','الجامِعةِ'],0,'A verb before its subject is singular: يَذْهَبُ.'],
+  [['لَسْتُ','طالِبٌ','فِي','الكُلِّيّةِ'],1,'The predicate of لَيْسَ is accusative: طالِباً.'],
+  [['صَدِيقَتِي','يَعْمَلُ','فِي','بَنْكٍ'],1,'A feminine subject needs تَعْمَلُ.'],
+  [['الطّالِبُ','يَقْرَأُ','الكِتابُ','فِي','المَكْتَبةِ'],2,'The direct object is accusative: الكِتابَ.'],
+  [['أُحِبُّ','الخَرِيفُ','كَثِيراً'],1,'The direct object is accusative: الخَرِيفَ.'],
+  [['كانَتْ','أُسْرَتِي','كَبِيراً'],2,'The predicate of كانَ is accusative and must agree: كَبِيرةً.'],
+  [['فِي','الصَّفِّ','خَمْسةَ عَشَرَ','طُلّابٍ'],3,'After 11 to 99 the noun is singular and accusative: طالِباً.'],
+  [['لا','أُحِبُّ','المَدِينةَ','بِسَبَبِ','الازْدِحامَ'],4,'بِسَبَبِ is followed by the genitive: الازْدِحامِ.'],
+  [['الكِتابُ','الطّالِبةِ','جَدِيدٌ'],0,'The first term of an idafa has no ال: كِتابُ الطّالِبةِ.'],
+  [['نَحْنُ','نَدْرُسُونَ','العَرَبِيّةَ'],1,'"We" takes نَدْرُسُ.'],
+  [['لا','يَشْرَبُونَ','الأَوْلادُ','القَهْوةَ'],1,'The verb comes first, so it is singular: يَشْرَبُ.'],
+  [['هُنَّ','لَيْسُوا','مَشْغُولاتٍ'],1,'"They (f.)" takes لَسْنَ.'],
+  [['سافَرْتُ','إِلَى','الأُرْدُنُّ'],2,'The noun after a preposition is genitive: الأُرْدُنِّ.']
+];
+const FINAL_TRANSLATE = [
+  ['The weather was very cold.','كانَ الطَّقْسُ بارِداً جِدّاً',['كانَ الطَّقْسُ بارِدٌ جِدّاً','كانَ الطَّقْسَ بارِداً جِدّاً','كانَتِ الطَّقْسُ بارِداً جِدّاً']],
+  ["My friend (f.) doesn't travel to Cairo.",'صَدِيقَتِي لا تُسافِرُ إِلَى القاهِرةِ',['صَدِيقَتِي لَيْسَتْ تُسافِرُ إِلَى القاهِرةِ','صَدِيقَتِي لا يُسافِرُ إِلَى القاهِرةِ','صَدِيقَتِي لا تُسافِرُ إِلَى القاهِرةُ']],
+  ['I studied Arabic well.','دَرَسْتُ العَرَبِيّةَ دِراسةً جَيِّدةً',['دَرَسْتُ العَرَبِيّةَ دِراسةٌ جَيِّدةٌ','دَرَسْتُ العَرَبِيّةُ دِراسةً جَيِّدةً','أَدْرُسُ العَرَبِيّةَ دِراسةً جَيِّدةً']],
+  ['We were classmates.','كُنّا زُمَلاءَ',['كُنّا زُمَلاءُ','كُنَّ زُمَلاءَ','كانُوا زُمَلاءَ']],
+  ['She sometimes feels lonely.','تَشْعُرُ أَحْياناً بِالوِحْدةِ',['تَشْعُرِينَ أَحْياناً بِالوِحْدةِ','تَشْعُرُ أَحْياناً الوِحْدةَ','أَشْعُرُ أَحْياناً بِالوِحْدةِ']],
+  ['The students study in the library.','يَدْرُسُ الطُّلّابُ فِي المَكْتَبةِ',['يَدْرُسُونَ الطُّلّابُ فِي المَكْتَبةِ','الطُّلّابُ يَدْرُسُ فِي المَكْتَبةِ','يَدْرُسُ الطُّلّابَ فِي المَكْتَبةِ']],
+  ["I don't like crowding.",'لا أُحِبُّ الازْدِحامَ',['لَسْتُ أُحِبُّ الازْدِحامَ','لا أُحِبُّ الازْدِحامُ','لا نُحِبُّ الازْدِحامَ']],
+  ['As far as I am concerned, spring is the best season.','بِالنِّسْبةِ لِي، الرَّبِيعُ أَحْسَنُ فَصْلٍ',['بِالنِّسْبةِ أَنا، الرَّبِيعُ أَحْسَنُ فَصْلٍ','بِالنِّسْبةِ لِي، الرَّبِيعَ أَحْسَنُ فَصْلٍ','بِالنِّسْبةِ لِي، الرَّبِيعُ أَحْسَنُ الفَصْلِ']],
+  ['He was in a primary school.','كانَ فِي مَدْرَسةٍ ابْتِدائِيّةٍ',['كانَتْ فِي مَدْرَسةٍ ابْتِدائِيّةٍ','كانَ فِي مَدْرَسةً ابْتِدائِيّةً','كانَ فِي المَدْرَسةِ ابْتِدائِيّةٍ']],
+  ['Her husband is an officer in the army.','زَوْجُها ضابِطٌ فِي الجَيْشِ',['زَوْجَها ضابِطٌ فِي الجَيْشِ','زَوْجُهُ ضابِطٌ فِي الجَيْشِ','زَوْجُها ضابِطاً فِي الجَيْشِ']],
+  ['There were twenty students there.','كانَ هُناكَ عِشْرُونَ طالِباً',['كانَ هُناكَ عِشْرُونَ طالِبٍ','كانَ هُناكَ عِشْرِينَ طالِباً','كانَ هُناكَ عِشْرُونَ طُلّابٌ']],
+  ["My cousin's school is big.",'مَدْرَسةُ ابْنِ عَمِّي كَبِيرةٌ',['مَدْرَسةُ ابْنِ عَمِّي كَبِيرٌ','المَدْرَسةُ ابْنِ عَمِّي كَبِيرةٌ','مَدْرَسةَ ابْنِ عَمِّي كَبِيرةٌ']]
+];
+const FINAL_CASEFILL = [
+  ['قَرَأَ الطّالِبُ ___ فِي المَكْتَبةِ','كِتاباً',['كِتابٌ','كِتابٍ','كِتابَ'],'The direct object, indefinite and accusative.'],
+  ['ذَهَبَ ___ إِلَى المَدْرَسةِ','الأَوْلادُ',['الأَوْلادَ','الأَوْلادِ','أَوْلاداً'],'The subject of a verbal sentence is nominative.'],
+  ['أَسْكُنُ فِي ___ كَبِيرةٍ','مَدِينةٍ',['مَدِينةٌ','مَدِينةً','المَدِينةِ'],'After فِي the noun is genitive; the adjective is indefinite genitive too.'],
+  ['كانَ الطَّقْسُ ___ جِدّاً','حارّاً',['حارٌّ','حارٍّ','حارَّ'],'The predicate of كانَ is accusative.'],
+  ['هَذا بَيْتُ ___','الأُسْتاذِ',['الأُسْتاذُ','الأُسْتاذَ','أُسْتاذاً'],'The second term of an idafa is genitive.'],
+  ['لَيْسَ ___ مَشْغُولاً','الأُسْتاذُ',['الأُسْتاذَ','الأُسْتاذِ','أُسْتاذاً'],'The subject of لَيْسَ is nominative.'],
+  ['أُحِبُّ ___ العَرَبِيّةَ','اللُّغةَ',['اللُّغةُ','اللُّغةِ','لُغةٌ'],'The direct object is accusative.'],
+  ['قَرَأْتُ القِصّةَ ___ جَيِّدةً','قِراءةً',['قِراءةٌ','قِراءةِ','القِراءةَ'],'The absolute object is indefinite and accusative.'],
+  ['كَتَبَتِ الطّالِباتُ ___','الرَّسائِلَ',['الرَّسائِلُ','الرَّسائِلِ','رَسائِلٍ'],'The direct object is accusative; a diptote with ال takes fatha in the accusative.'],
+  ['هُمْ ___ فِي الجامِعةِ','مُوَظَّفُونَ',['مُوَظَّفِينَ','مُوَظَّفٌ','مُوَظَّفاً'],'The predicate of a nominal sentence is nominative: ـُونَ.'],
+  ['لَسْنا ___','مُوَظَّفِينَ',['مُوَظَّفُونَ','مُوَظَّفٌ','مُوَظَّفاً'],'The predicate of لَيْسَ is accusative: ـِينَ.'],
+  ['ذَهَبْتُ مَعَ ___','الزَّمِيلاتِ',['الزَّمِيلاتُ','الزَّمِيلاتَ','الزَّمِيلاتٌ'],'After a preposition: genitive; the sound feminine plural takes kasra.']
+];
+const FINAL_POSS = [
+  ['Which is "my school"?','مَدْرَسَتِي',['مَدْرَسةِي','مَدْرَسَتِ','المَدْرَسَتِي'],'ة becomes ت before the ending, and there is no ال.'],
+  ['Which is "her friend (m.)"?','صَدِيقُها',['صَدِيقُهُ','صَدِيقَتُها','الصَّدِيقُها'],'ها is "her"; هُ is "his".'],
+  ['Which is "our classmates (m.)"?','زُمَلاؤُنا',['زُمَلاؤُهُمْ','زَمِيلُنا','الزُّمَلاءُنا'],'The plural زُمَلاء plus ـنا.'],
+  ['Which is "your (m. pl.) family"?','أُسْرَتُكُمْ',['أُسْرَتُكِ','أُسْرَتُهُمْ','أُسْرةُكُمْ'],'كُمْ is "your (m. pl.)"; ة becomes ت.'],
+  ['Which is "the professor’s friend (f.)"?','صَدِيقةُ الأُسْتاذِ',['الصَّدِيقةُ الأُسْتاذِ','صَدِيقةُ الأُسْتاذُ','صَدِيقَتُ الأُسْتاذِ'],'Idafa: no ال on the first term, and the second term is genitive.'],
+  ['Which is "my father’s uncle (paternal)"?','عَمُّ والِدِي',['عَمِّي والِدِي','العَمُّ والِدِي','عَمُّ الوالِدِي'],'First term without ال, the possessive ending on the last word only.']
+];
+const FINAL_SIMPLE_LAYSA = [
+  ['أَنا طالِبٌ','لَسْتُ طالِباً',['لَيْسَ طالِباً','لَسْتُ طالِبٌ','لَسْنا طالِباً'],'لَسْتُ is "I am not"; the predicate is accusative'],
+  ['هِيَ مَشْغُولةٌ','هِيَ لَيْسَتْ مَشْغُولةً',['هِيَ لَيْسَ مَشْغُولةً','هِيَ لَسْتُ مَشْغُولةً','هِيَ لَيْسَتْ مَشْغُولةٌ'],'لَيْسَتْ for "she"; the predicate is accusative'],
+  ['نَحْنُ فِي البَيْتِ','نَحْنُ لَسْنا فِي البَيْتِ',['نَحْنُ لَيْسُوا فِي البَيْتِ','نَحْنُ لَسْتُمْ فِي البَيْتِ','نَحْنُ لَسْتُ فِي البَيْتِ'],'لَسْنا is "we are not"'],
+  ['هُمْ مِصْرِيُّونَ','هُمْ لَيْسُوا مِصْرِيِّينَ',['هُمْ لَيْسَ مِصْرِيِّينَ','هُمْ لَيْسُوا مِصْرِيُّونَ','هُمْ لَسْنَ مِصْرِيِّينَ'],'لَيْسُوا for "they (m.)"; the predicate is accusative, so ـِينَ'],
+  ['الطَّقْسُ بارِدٌ','لَيْسَ الطَّقْسُ بارِداً',['لَيْسَتِ الطَّقْسُ بارِداً','لَيْسَ الطَّقْسُ بارِدٌ','لَسْتُ الطَّقْسُ بارِداً'],'a masculine subject takes لَيْسَ; the predicate is accusative'],
+  ['أَنْتِ وَحِيدةٌ','كُنْتِ وَحِيدةً',['كُنْتَ وَحِيدةً','كانَتْ وَحِيدةً','كُنْتِ وَحِيدةٌ'],'كُنْتِ is "you (f.) were"'],
+  ['الكِتابُ جَدِيدٌ','كانَ الكِتابُ جَدِيداً',['كانَتِ الكِتابُ جَدِيداً','كانَ الكِتابُ جَدِيدٌ','كُنْتُ الكِتابُ جَدِيداً'],'a masculine subject takes كانَ; the predicate is accusative'],
+  ['الأَصْدِقاءُ فِي المَدْرَسةِ','كانَ الأَصْدِقاءُ فِي المَدْرَسةِ',['كانُوا الأَصْدِقاءُ فِي المَدْرَسةِ','كُنّا الأَصْدِقاءُ فِي المَدْرَسةِ','كانَتِ الأَصْدِقاءُ فِي المَدْرَسةِ'],'a verb that comes first is singular']
+];
+
 const FINAL_NUMNOUN = [
-  ['خَمْسةَ عَشَرَ ___','طالِباً',['طالِبٌ','طُلّابٍ'],'after 11 to 99 the counted noun is singular and accusative'],
-  ['عِشْرُونَ ___','كِتاباً',['كُتُبٍ','كِتابٌ'],'after 11 to 99 the counted noun is singular and accusative'],
-  ['أَرْبَعُونَ ___','طالِباً',['طُلّابٍ','طالِبِ'],'after 11 to 99 the counted noun is singular and accusative'],
-  ['مِئةُ ___','طالِبٍ',['طالِباً','طُلّابٌ'],'after 100 the noun is singular and genitive']
+  ['خَمْسةَ عَشَرَ ___','طالِباً',['طالِبٌ','طُلّابٍ','طالِبٍ'],'After 11 to 99 the counted noun is singular and accusative'],
+  ['عِشْرُونَ ___','كِتاباً',['كُتُبٍ','كِتابٌ','كِتابٍ'],'After 11 to 99 the counted noun is singular and accusative'],
+  ['أَرْبَعُونَ ___','طالِباً',['طُلّابٍ','طالِبِ','طالِبٌ'],'After 11 to 99 the counted noun is singular and accusative'],
+  ['مِئةُ ___','طالِبٍ',['طالِباً','طُلّابٌ','طالِبٌ'],'After 100 the noun is singular and genitive']
 ];
 const FINAL_NUMBERS = [[11,'أَحَدَ عَشَرَ'],[12,'اِثْنا عَشَرَ'],[13,'ثَلاثةَ عَشَرَ'],[14,'أَرْبَعةَ عَشَرَ'],[15,'خَمْسةَ عَشَرَ'],[16,'سِتّةَ عَشَرَ'],[17,'سَبْعةَ عَشَرَ'],[18,'ثَمانِيةَ عَشَرَ'],[19,'تِسْعةَ عَشَرَ'],
   [20,'عِشْرُونَ'],[30,'ثَلاثُونَ'],[40,'أَرْبَعُونَ'],[50,'خَمْسُونَ'],[60,'سِتُّونَ'],[70,'سَبْعُونَ'],[80,'ثَمانُونَ'],[90,'تِسْعُونَ'],[100,'مِئة']];
+function finLev(a,b){ const m=a.length,n=b.length; if(!m) return n; if(!n) return m; let prev=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){ const cur=[i]; for(let j=1;j<=n;j++) cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1)); prev=cur; } return prev[n]; }
+const finPlain = s=>s.replace(/[ً-ْٰـ]/g,'');
+const finBase = en=>en.replace(/\s*\((?:m|f|masc|fem)\.\)$/,'').replace(/,\s*[mf]\.$/,'').trim();
+function finLemmas(v){ return [finBase(v.en).toLowerCase().replace(/s\b/g,''), finPlain(v.ar).replace(/^ال/,'').replace(/(ات|ون|ين|ة|ه)$/,'')]; }
+function finNearest(target, cands, n, dist){ // closest candidates to target by dist(), with a little randomness, distinct strings
+  const scored = cands.map(c=>({c, d:dist(target,c)+Math.random()*0.9})).sort((a,b)=>a.d-b.d); const out=[], seen=new Set([target]);
+  for(const s of scored){ const k = typeof s.c==='string' ? s.c : JSON.stringify(s.c); if(seen.has(k)) continue; seen.add(k); out.push(s.c); if(out.length>=n) break; } return out; }
+const finSig = s=>finPlain(s).replace(/^ال/,'').replace(/[^اويةى]/g,'C');
+const FIN_CONFUSE = {'ت':['ط'],'ط':['ت'],'س':['ص','ث'],'ص':['س'],'ث':['س','ش'],'ذ':['ز','د'],'ز':['ذ','ر'],'ض':['ظ','د'],'ظ':['ض'],'ح':['خ','ه'],'خ':['ح'],'ع':['غ'],'غ':['ع'],'ق':['ك'],'ك':['ق'],'ه':['ح','ة'],'ة':['ه'],'ى':['ي'],'ي':['ى'],'أ':['إ','ا'],'إ':['أ','ا'],'د':['ذ'],'ج':['ح'],'ب':['ن','ت'],'ن':['ب'],'ف':['ق'],'ش':['س'],'ل':['ن'],'م':['ن']};
+function finMutateSpelling(w){
+  const out = new Set(); let guard = 0;
+  while(out.size<3 && guard++<60){
+    const chars = [...w]; const r = Math.random(); let i = Math.floor(Math.random()*chars.length); let x;
+    if(r<0.55){ const o = FIN_CONFUSE[chars[i]]; if(!o) continue; chars[i] = o[Math.floor(Math.random()*o.length)]; x = chars.join(''); }
+    else if(r<0.75){ const longs = chars.map((c,k)=>/[اوي]/.test(c)&&k>0?k:-1).filter(k=>k>0); if(!longs.length) continue; chars.splice(longs[Math.floor(Math.random()*longs.length)],1); x = chars.join(''); }
+    else { if(i>=chars.length-1) i = chars.length-2; if(i<1) continue; [chars[i],chars[i+1]] = [chars[i+1],chars[i]]; x = chars.join(''); }
+    if(x!==w && x.length>=3) out.add(x);
+  }
+  return [...out];
+}
+function finMutateVowels(s){
+  const out = new Set(); let guard = 0; const V = ['َ','ُ','ِ'];
+  while(out.size<3 && guard++<80){
+    const chars = [...s]; const idx = chars.map((c,i)=>/[َُِّْ]/.test(c)?i:-1).filter(i=>i>=0); if(!idx.length) break;
+    const i = idx[Math.floor(Math.random()*idx.length)], c = chars[i];
+    if(V.includes(c)){ const o = V.filter(v=>v!==c); chars[i] = o[Math.floor(Math.random()*o.length)]; }
+    else if(c==='ّ'){ chars.splice(i,1); }
+    else { chars.splice(i,1); }
+    const x = chars.join(''); if(x!==s) out.add(x);
+  }
+  return [...out];
+}
 function finalMakers(){
   const M = lesson5Makers();
   const uniq = a=>Array.from(new Set(a));
   const arSpan = t=>`<span class="arabic big-ar">${t}</span>`;
-  const vocabQ = pool=>()=>{
-    const v = pick(pool);
-    if(Math.random()<0.5) return mcqFrom(v.en, uniq(pool.filter(x=>x.en!==v.en).map(x=>x.en)), `What does ${arSpan(v.ar)} <span class="muted tr-toggle">(${v.tr})</span> mean?`, `${v.ar} = ${v.en}`);
-    const q = mcqFrom(v.ar, uniq(pool.filter(x=>x.en!==v.en).map(x=>x.ar)), `Which word means "${v.en}"?`, `${v.en} = ${v.ar} <span class="tr-toggle">(${v.tr})</span>`);
-    q.options = q.options.map(arSpan); return q;
-  };
-  const bank = (B, ask)=>()=>{ const [stem,ok,bad,why] = pick(B); const options = shuffle([ok,...bad]);
-    return {prompt:`${ask} ${arSpan(stem.replace('___','<b>_____</b>'))}`, options:options.map(arSpan), correct:options.indexOf(ok), explain:`${stem.replace('___',ok)}: ${why}.`}; };
-  M.vocabAB = vocabQ(VOCAB.filter(v=>v.book==='alifbaa' && v.type!=='phrase'));
-  M.vocabK13 = vocabQ(VOCAB.filter(v=>v.book==='alkitaab' && v.unit<=3 && v.type!=='phrase'));
-  M.gender = ()=>genGenderQuestions(1)[0];
-  M.definite = ()=>genDefiniteQuestions(1)[0];
+  const A = t=>`<span class="arabic big-ar">${t}</span>`;
+  const used = new Set();   // lemmas used by vocabulary, root and spelling questions, so a word (or its masculine, feminine or plural) is not asked twice
+  const pool = VOCAB.filter(v=>v.type!=='phrase' && !/[\/(]/.test(v.ar) && !/\.\.\./.test(v.en) && v.ar.length<=24);
+  const fresh = v=>!finLemmas(v).some(l=>used.has(l));
+  const take = v=>finLemmas(v).forEach(l=>used.add(l));
+  const pickVocab = (filter)=>{ const c = pool.filter(v=>fresh(v) && (!filter || filter(v))); if(!c.length) return null; const v = pick(c); take(v); return v; };
+  const sim = (a,b,wl)=>{ const ta = GAME_TOPIC_OF.get(finBase(a.en)), tb = GAME_TOPIC_OF.get(finBase(b.en));
+    const pa = finPlain(a.ar), pb = finPlain(b.ar); const letters = 1 - finLev(pa,pb)/Math.max(pa.length,pb.length);
+    const ea = finBase(a.en), eb = finBase(b.en); const engShape = (ea.split(/\s+/).length===eb.split(/\s+/).length ? 0.6 : 0) + (1 - Math.abs(ea.length-eb.length)/Math.max(ea.length,eb.length));
+    const near = (a.book===b.book && Math.abs(a.unit-b.unit)<=1) ? 0.8 : 0;
+    return -(((ta&&ta===tb)?(wl?2:4):0) + (a.type===b.type?2:0) + (wl ? letters*5 : letters*1.2 + engShape*2.2) + near); };
+  const neighbors = (v, wl)=>{ const lem = finLemmas(v); const c = pool.filter(x=>x!==v && x.en!==v.en && !finLemmas(x).some(l=>lem.includes(l)));
+    const scored = c.map(x=>({x, d:sim(v,x,wl)+Math.random()*0.9})).sort((p,q)=>p.d-q.d); const out = []; const taken = new Set(lem);
+    for(const {x} of scored){ const l = finLemmas(x); if(l.some(k=>taken.has(k))) continue; l.forEach(k=>taken.add(k)); out.push(x); if(out.length>=3) break; }
+    return out; };
+  M.vocabAr2En = ()=>{ const v = pickVocab(); if(!v) return null; const nb = neighbors(v,false); if(nb.length<3) return null;
+    const options = shuffle([v.en, ...nb.map(x=>x.en)]);
+    return {prompt:`What does ${A(v.ar)} <span class="muted tr-toggle">(${v.tr})</span> mean?`, options, correct:options.indexOf(v.en), explain:`${v.ar} = ${v.en}`}; };
+  M.vocabEn2Ar = ()=>{ const v = pickVocab(); if(!v) return null; const nb = neighbors(v,true); if(nb.length<3) return null;
+    const options = shuffle([v.ar, ...nb.map(x=>x.ar)]);
+    return {prompt:`Which word means "${v.en}"?`, options:options.map(A), correct:options.indexOf(v.ar), explain:`${v.en} = ${v.ar} <span class="tr-toggle">(${v.tr})</span>`}; };
+  const rootBank = shuffle(FINAL_ROOTS.slice()); let rootI = 0;
+  M.rootFamily = ()=>{ if(rootI>=rootBank.length) return null; const [stem,ok,bad,why] = rootBank[rootI++]; const options = shuffle([ok,...bad]);
+    return {prompt:`Which word comes from the same root as ${A(stem.split(' (')[0])} <span class="muted en-toggle">(${stem.split(' (')[1].replace(')','')})</span>?`, options:options.map(o=>`${A(o.split(' (')[0])} <span class="muted en-toggle">(${o.split(' (')[1].replace(')','')})</span>`), correct:options.indexOf(ok), explain:why}; };
+  M.wordSpell = ()=>{ const v = pickVocab(x=>{ const p = finPlain(x.ar); return !/\s/.test(p) && p.length>=4 && /^[ء-ي]+$/.test(p); }); if(!v) return null; const w = finPlain(v.ar); const m = finMutateSpelling(w); if(m.length<3) return null;
+    const options = shuffle([w,...m]); return {prompt:`Which is the correct spelling of the word meaning "${v.en}"? <span class="muted tr-toggle">(${v.tr})</span>`, options:options.map(A), correct:options.indexOf(w), explain:`${w} (${v.ar})`}; };
+  M.vowelSpell = ()=>{ const v = pickVocab(x=>!/\s/.test(x.ar) && (x.ar.match(/[َُِّْ]/g)||[]).length>=3); if(!v) return null; const m = finMutateVowels(v.ar); if(m.length<3) return null;
+    const options = shuffle([v.ar,...m]); return {prompt:`Which spelling has the correct short vowels and shadda for the word meaning "${v.en}"? <span class="muted tr-toggle">(${v.tr})</span>`, options:options.map(A), correct:options.indexOf(v.ar), explain:`${v.ar} <span class="tr-toggle">(${v.tr})</span>`}; };
+  const bankPicker = (B, makeQ)=>{ const order = shuffle(B.slice()); let i = 0; return ()=>{ if(i>=order.length) return null; return makeQ(order[i++]); }; };
+  const spellQ = ([ask,ok,bad,why])=>{ const options = shuffle([ok,...bad]); return {prompt:ask, options:options.map(A), correct:options.indexOf(ok), explain:why}; };
+  M.hamzaSpell = bankPicker(FINAL_HAMZA_BANK, spellQ);
+  M.tanweenSpell = bankPicker(FINAL_TANWEEN_BANK, spellQ);
+  const fixQ = ask=>([stem,ok,bad,why])=>{ const options = shuffle([ok,...bad]); return {prompt:`${ask} ${A(stem.replace('___','<b>_____</b>'))}`, options:options.map(A), correct:options.indexOf(ok), explain:`${stem.replace('___',ok)}: ${why}${/[.]$/.test(why)?'':'.'}`}; };
+  M.sentenceQ = bankPicker(FINAL_SENTENCES, ([ok,bad,why])=>{ const options = shuffle([ok,...bad]); return {prompt:'Which sentence is grammatically correct?', options:options.map(A), correct:options.indexOf(ok), explain:`${ok}: ${why}`}; });
+  M.errorQ = bankPicker(FINAL_ERRORS, ([segs,err,why])=>{ const options = segs.slice(); const k = options.length; const idx = shuffle([...Array(k).keys()]); const opts = idx.map(i=>segs[i]);
+    return {prompt:`One part of this sentence is wrong. Which part? ${A(segs.join(' '))}`, options:opts.map(A), correct:idx.indexOf(err), explain:why}; });
+  M.translateQ = bankPicker(FINAL_TRANSLATE, ([en,ok,bad])=>{ const options = shuffle([ok,...bad]); return {prompt:`Which is the correct Arabic for: "${en}"`, options:options.map(A), correct:options.indexOf(ok), explain:`${ok} = ${en}`}; });
+  M.casefillQ = bankPicker(FINAL_CASEFILL, fixQ('Which form completes the sentence correctly?'));
+  M.possQ = bankPicker(FINAL_POSS, ([ask,ok,bad,why])=>{ const options = shuffle([ok,...bad]); return {prompt:ask, options:options.map(A), correct:options.indexOf(ok), explain:why}; });
+  M.layQ = bankPicker(FINAL_SIMPLE_LAYSA, ([a,ok,bad,why])=>{ const past = /^(كان|كُنْ)/.test(ok.replace(/^هِيَ |^نَحْنُ /,'')) || /^كان/.test(ok); const options = shuffle([ok,...bad]);
+    return {prompt:`${past?'Say it in the past with كان:':'Make this sentence negative with a form of لَيْسَ:'} ${A(a)}`, options:options.map(A), correct:options.indexOf(ok), explain:`${ok}: ${why}.`}; });
   M.sunmoon = ()=>genSunMoonQuestions(1)[0];
-  M.verbConj = ()=>genVerbQuestions(1)[0];
-  M.participle = ()=>genParticipleQuestions(1)[0];
-  M.connectors = ()=>genConnectorsQuestions(1)[0];
-  M.recognize = ()=>genRecognitionQuestions(1)[0];
-  M.pluralForm = ()=>{ const g = pick(PLURAL_LISTS); const [sg,pl,en] = pick(g.items); const pool = uniq(g.items.map(x=>x[1]).concat(PLURAL_LISTS.flatMap(x=>x.items.map(i=>i[1]))));
-    const q = mcqFrom(pl, pool, `What is the plural of ${arSpan(sg)} <span class="muted en-toggle">(${en})</span>?`, `${sg} → ${pl}`); q.options = q.options.map(arSpan); return q; };
-  M.agree2 = ()=>{ const [stem,ok,bad,why] = pick(UNIT2_AGREEMENT); const options = shuffle([ok,...bad]);
-    return {prompt:`Which adjective agrees? ${arSpan(stem.replace('___','<b>_____</b>'))}`, options:options.map(arSpan), correct:options.indexOf(ok), explain:`${stem.replace('___',ok)}: ${why}`}; };
-  M.laysa = ()=>{ const [a,ok,bad,why] = pick(FINAL_LAYSA); const options = shuffle([ok,...bad]);
-    return {prompt:`Make this sentence negative: ${arSpan(a)}`, options:options.map(arSpan), correct:options.indexOf(ok), explain:`${ok}: ${why}.`}; };
-  const numWord = ()=>{ const [n,w] = pick(FINAL_NUMBERS); const q = mcqFrom(w, FINAL_NUMBERS.map(x=>x[1]), `Which word is the number ${n}?`, `${n} = ${w}`); q.options = q.options.map(arSpan); return q; };
-  const numNoun = bank(FINAL_NUMNOUN, 'After the number, which noun form is correct?');
-  M.numbers = ()=> Math.random()<0.6 ? numWord() : numNoun();
-  M.nisba = ()=>{ const aw = REVIEW_SETS.arabworld; const k = Math.floor(Math.random()*aw[0].items.length); const country = aw[0].items[k]; const m = aw[1].items[k][1].split(' / ')[0];
-    const pool = aw[1].items.map(x=>x[1].split(' / ')[0]); const q = mcqFrom(m, pool, `What is the masculine nisba adjective for ${arSpan(country[1])} <span class="muted en-toggle">(${country[0]})</span>?`, `${country[1]} → ${m}`); q.options = q.options.map(arSpan); return q; };
+  M.presentQ = ()=>{ const v = pick(CONJUGATIONS); const p = pick([0,1,2,3,4,5,9,10,11,12]); const correct = v.forms[p];
+    const near = finNearest(correct, uniq(v.forms).filter(f=>f!==correct), 3, (a,b)=>finLev(a,b)); if(near.length<3) return null;
+    const options = shuffle([correct,...near]); return {prompt:`Present tense: ${A(v.root+' / '+CONJ_PRONOUNS[p])} <span class="muted en-toggle">(${v.english}, ${CONJ_PERSON_LABELS[p]})</span>`, options:options.map(A), correct:options.indexOf(correct), explain:`${v.root} with ${CONJ_PRONOUNS[p]}: ${correct}`}; };
+  M.hollowQ = ()=>{ const name = pick(Object.keys(HOLLOW_FORMS)); const h = HOLLOW_FORMS[name]; const tense = pick(['past','present']); const i = Math.floor(Math.random()*7); const correct = h[tense][i];
+    const all = uniq(Object.values(HOLLOW_FORMS).flatMap(x=>x.past.concat(x.present))).filter(f=>f!==correct);
+    const near = finNearest(correct, all, 3, (a,b)=>finLev(a,b)); const options = shuffle([correct,...near]);
+    return {prompt:`${A(name+' / '+HOLLOW_PERSONS[i][0])} <span class="muted en-toggle">(${h.en}, ${tense}, ${HOLLOW_PERSONS[i][1]})</span> → ?`, options:options.map(A), correct:options.indexOf(correct), explain:`${name} (${tense}) with ${HOLLOW_PERSONS[i][0]}: ${correct}`}; };
+  M.verbformQ = ()=>genVerbFormsQuestions(1)[0];
+  M.masdarQ = ()=>{ const cards = masdarCards(); const m = pick(cards); const others = cards.filter(x=>x!==m && x.masdar!==m.masdar);
+    const near = finNearest(m.masdar, others.map(x=>x.masdar), 3, (a,b)=>finLev(finSig(a),finSig(b))*2+finLev(finPlain(a),finPlain(b))*0.3); if(near.length<3) return null;
+    const options = shuffle([m.masdar,...near]); return {prompt:`What is the verbal noun (masdar) of ${A(m.verb)} <span class="muted en-toggle">(${m.verbEn})</span>?`, options:options.map(A), correct:options.indexOf(m.masdar), explain:`${m.verb} → ${m.masdar} (${m.en})`}; };
+  M.pluralQ = ()=>{ const items = PLURAL_LISTS.flatMap(g=>g.items); const [sg,pl,en] = pick(items); const others = uniq(items.map(x=>x[1])).filter(p=>p!==pl && !p.includes(pl) && !pl.includes(p));
+    const near = finNearest(pl, others, 3, (a,b)=>finLev(finSig(a),finSig(b))*2+finLev(finPlain(a),finPlain(b))*0.3); if(near.length<3) return null;
+    const options = shuffle([pl,...near]); return {prompt:`What is the plural of ${A(sg)} <span class="muted en-toggle">(${en})</span>?`, options:options.map(A), correct:options.indexOf(pl), explain:`${sg} → ${pl}`}; };
+  M.numbersQ = ()=>{
+    if(Math.random()<0.4){ const [stem,ok,bad,why] = pick(FINAL_NUMNOUN); const options = shuffle([ok,...bad]); return {prompt:`After the number, which noun form is correct? ${A(stem.replace('___','<b>_____</b>'))}`, options:options.map(A), correct:options.indexOf(ok), explain:`${stem.replace('___',ok)}: ${why}.`}; }
+    const k = Math.floor(Math.random()*FINAL_NUMBERS.length); const [n,w] = FINAL_NUMBERS[k]; const c = [];
+    [k-1,k+1,k-2,k+2].forEach(j=>{ if(FINAL_NUMBERS[j]) c.push(FINAL_NUMBERS[j][1]); });
+    const twin = n<20 ? FINAL_NUMBERS.find(x=>x[0]===(n-10)*10) : FINAL_NUMBERS.find(x=>x[0]===n/10+10); if(twin) c.unshift(twin[1]);
+    const near = uniq(c).filter(x=>x!==w).slice(0,3); if(near.length<3) return null;
+    const options = shuffle([w,...near]); return {prompt:`Which word is the number ${n}?`, options:options.map(A), correct:options.indexOf(w), explain:`${n} = ${w}`}; };
+  M.nisbaQ = ()=>{ const aw = REVIEW_SETS.arabworld; const k = Math.floor(Math.random()*aw[0].items.length); const country = aw[0].items[k]; const m = aw[1].items[k][1].split(' / ')[0];
+    const fem = m+'ة', plur = m.replace(/يّ$/,'يُّونَ'); const others = aw[1].items.map(x=>x[1].split(' / ')[0]).filter(x=>x!==m);
+    const near = [fem, plur, ...finNearest(m, others, 1, (a,b)=>finLev(a,b))]; const options = shuffle([m,...near]);
+    return {prompt:`What is the masculine singular nisba adjective for ${A(country[1])} <span class="muted en-toggle">(${country[0]})</span>?`, options:options.map(A), correct:options.indexOf(m), explain:`${country[1]} → ${m} (feminine ${fem}; plural ${plur})`}; };
+  M.hamzaQ = ()=>M.hamza();
   return M;
 }
 const FINAL_SPEC = [
-  ['Alif Baa: vocabulary, letters, hamza', [['vocabAB',9],['sunmoon',3],['hamza',2]]],
-  ['Al-Kitaab vocabulary', [['vocabK13',5],['vocab4',4],['vocab5',3]]],
-  ['Pronouns, gender, definiteness, question words', [['pronoun',4],['gender',4],['definite',4],['qword',4]]],
-  ['Plurals, idafa, adjectives', [['plural',4],['pluralForm',4],['idafa',3],['agree2',3]]],
-  ['The present tense and verb forms', [['verbConj',5],['present',4],['verbform',4],['participle',1],['masdar5',2]]],
-  ['Hollow verbs, kaana and laysa', [['hollow',5],['kaana',4],['laysa',3]]],
-  ['Sentences and negation', [['sentype',3],['agreement',4],['negation',3],['connectors',2]]],
-  ['Case endings and the accusative', [['case',5],['accusative',3],['absolute',2],['preps',2]]],
-  ['Lesson 5, numbers, nisba, word recognition', [['season',2],['tanween',2],['numbers',3],['nisba',3],['recognize',2]]]
+  ['Vocabulary', [['vocabAr2En',7],['vocabEn2Ar',4],['rootFamily',3]]],
+  ['Spelling', [['wordSpell',5],['vowelSpell',3],['hamzaSpell',3],['tanweenSpell',3]]],
+  ['Grammar: sentences and endings', [['sentenceQ',12],['errorQ',7],['translateQ',6],['casefillQ',7],['layQ',4],['absolute',2],['accusative',1]]],
+  ['Grammar: verbs', [['presentQ',4],['hollowQ',4],['verbformQ',3],['masdarQ',3]]],
+  ['Grammar: nouns, numbers and words', [['pluralQ',5],['numbersQ',3],['nisbaQ',2],['possQ',3],['sunmoon',1],['hamzaQ',1]]],
+  ['Reading comprehension', 'reading']
 ];
 function genFinalExam(){
   const M = finalMakers(); const out = []; const seen = new Set();
   const valid = q=>{ if(!q || !q.options || q.options.length<2) return false; const t = q.options.map(o=>o.replace(/<[^>]*>/g,'').trim());
     return new Set(t).size===t.length && q.correct>=0 && q.correct<q.options.length && !/undefined|NaN/.test(q.prompt+q.options.join('')); };
   FINAL_SPEC.forEach(([section, parts])=>{
+    if(parts==='reading'){
+      shuffle(FINAL_PASSAGES.slice()).forEach((p,pi)=>{
+        p.qs.forEach(([prompt,ok,bad,why])=>{ const options = shuffle([ok,...bad]); out.push({prompt, options, correct:options.indexOf(ok), explain:why, passage:p.text, section, key:pi+'|'+prompt}); });
+      });
+      return;
+    }
     const secQs = [];
     parts.forEach(([key, n])=>{
       let got = 0, guard = 0;
-      while(got<n && guard++<200){ let q; try{ q = M[key](); }catch(e){ q = null; } if(!valid(q) || seen.has(q.prompt)) continue; seen.add(q.prompt); q.section = section; secQs.push(q); got++; }
+      while(got<n && guard++<300){ let q; try{ q = M[key](); }catch(e){ q = null; } if(!valid(q)) continue; const k = q.key || (q.prompt+'|'+q.options[q.correct]); if(seen.has(k)) continue; seen.add(k); q.section = section; secQs.push(q); got++; }
     });
     out.push(...shuffle(secQs));
   });
   return out;
 }
+
 let finalState = null;
 function startFinalExam(main){
   const best = loadProgress('finalBest', null);
@@ -3457,7 +3684,7 @@ function startFinalExam(main){
   const mode = loadProgress('finalMode', {instant:true, shuffle:true});
   const setup = mkEl(`<div class="card">
     <h1 style="margin-top:0;">Final Exam Practice</h1>
-    <p>120 multiple-choice questions covering all of Alif Baa and Al-Kitaab Lessons 1 to 5: vocabulary, pronouns, gender, plurals, the idafa, the present tense, verb forms, hollow verbs, kaana and laysa, case endings, the accusative, numbers and more. It is graded automatically, and the questions are different every time.</p>
+    <p>120 multiple-choice questions over all of Alif Baa and Al-Kitaab Lessons 1 to 5, written to be hard: the wrong answers look like the right one. It has vocabulary (similar words, and words from the same root), spelling (letters, vowels, hamza, tanween), 68 grammar questions (correct sentences, spotting the error, translation, case endings, verbs, plurals, numbers, kaana and laysa, the accusative) and four reading passages with six questions each. It is graded automatically, and the questions are different every time.</p>
     <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;margin:12px 0;"><input type="checkbox" id="feInstant" ${mode.instant?'checked':''} style="margin-top:5px;"><span><b>Show the right answer right after I answer each question.</b><br><span class="muted">Turn this off to take it like a real exam: you can change answers, and you see your grade and every correction at the end. A "Check answer" button is still there if you want to peek at one question.</span></span></label>
     ${best ? `<p class="muted">Your best score: ${best.score} / ${best.total} (${best.pct}%).</p>` : ''}
     <div class="row"><button class="btn" id="feStart">Start the exam</button></div></div>`);
@@ -3496,6 +3723,7 @@ function runFinalExam(main, questions, instant, retryOf){
     wrap.querySelector('#feProg').style.width = (answeredN()/st.questions.length*100)+'%';
     card.innerHTML='';
     card.appendChild(mkEl(`<div class="row"><span class="pill">Question ${st.idx+1} of ${st.questions.length}</span><span class="pill">${q.section}</span></div>`));
+    if(q.passage) card.appendChild(mkEl(`<div class="card" style="margin-top:10px;background:var(--chip);"><div class="muted" style="font-size:12px;margin-bottom:4px;">Read the passage</div><div class="arabic" style="font-size:20px;line-height:2;">${q.passage}</div></div>`));
     card.appendChild(mkEl(`<div class="quiz-prompt" style="margin-top:10px;">${q.prompt}</div>`));
     const opts = mkEl(`<div class="quiz-options"></div>`);
     const locked = st.revealed[st.idx];
@@ -3550,6 +3778,7 @@ function runFinalExam(main, questions, instant, retryOf){
       miss.forEach(({q,i})=>{
         const mine = st.answers[i];
         main.appendChild(mkEl(`<div class="card" style="margin-top:10px;"><div class="muted" style="font-size:12px;">Question ${i+1}, ${q.section}</div>
+          ${q.passage?`<details style="margin:6px 0;"><summary class="muted">Show the passage</summary><div class="arabic" style="font-size:18px;line-height:2;">${q.passage}</div></details>`:''}
           <div class="quiz-prompt" style="margin:6px 0;">${q.prompt}</div>
           <div style="margin:4px 0;"><b style="color:var(--good);">Correct:</b> ${q.options[q.correct]}</div>
           <div style="margin:4px 0;"><b style="color:var(--bad);">Your answer:</b> ${mine===null?'<span class="muted">no answer</span>':q.options[mine]}</div>
@@ -4888,7 +5117,7 @@ const FINAL_EXAM_GUIDE = [
 ];
 const EXAMS = [
   {id:'finalexam', title:'Final Exam', desc:'Thursday, Dec 17, 7:00 to 9:00 PM. The whole course, with a 120-question online practice exam.', guide:FINAL_EXAM_GUIDE, sets:['lesson4-exam','lesson5-review','review-drill','review-drill-2','case-drill-2','verb-paradigms','numbers-drill','plurals-lists'], store:'examChecks_finalexam',
-   online:{heading:'Online practice exam', text:'120 multiple-choice questions over the whole course, graded automatically. You can show the right answer right after each question, or take it like the real exam and review everything at the end.', button:'Open the practice exam', to:['quiz','finalexam']}},
+   online:{heading:'Online practice exam', text:'120 hard multiple-choice questions over the whole course (vocabulary with look-alike choices, spelling, grammar, reading passages), graded automatically. You can show the right answer right after each question, or take it like the real exam and review everything at the end.', button:'Open the practice exam', to:['quiz','finalexam']}},
   {id:'lesson5quiz', title:'Lesson 5 Quiz', desc:'Tuesday, Nov 17. Weather and seasons, the absolute object, the verbal noun and the accusative noun, with a study guide and practice quiz.', guide:LESSON5_QUIZ_GUIDE, sets:LESSON5_QUIZ_SETS, store:'examChecks_lesson5quiz',
    pdf:{heading:'Practice quiz', text:'4 pages, 71 points, with a separate answer key and an 11-page study guide.', exam:'practice-exams/Arabic011_Lesson5_Practice_Quiz.pdf', key:'practice-exams/Arabic011_Lesson5_Practice_Quiz_Key.pdf', label:'Practice quiz (PDF)', study:'practice-exams/Arabic011_Lesson5_Study_Guide.pdf'}},
   {id:'lesson4exam', title:'Lesson 4 Exam', desc:'Wednesday, Nov 11. Lesson 4 with review of Lessons 1 to 3: study guide, practice exam, and online tests.', guide:LESSON4_EXAM_GUIDE, sets:LESSON4_EXAM_SETS, store:'examChecks_lesson4exam',
