@@ -2980,6 +2980,7 @@ const QUIZ_CATEGORIES = [
   {id:'hollow', label:'Hollow Verbs', desc:'Stem vowel and weak middle radical in نام, سار, قال, كان.'},
   {id:'masdar', label:'Verbal Noun', desc:'Match a verb to its masdar.'},
   {id:'connectors', label:'Connectors', desc:'و, أو, أم, لكن, فَ: which one and why?'},
+  {id:'finalexam', label:'Final Exam Practice (120 questions)', desc:'A full-length mixed exam over the whole course, graded automatically. Choose whether the right answer is shown right after each question.'},
   {id:'lesson5', label:'Lesson 5 Quiz', desc:'16 mixed questions: Lesson 5 vocabulary, seasons and weather, accusative nouns, the absolute object, case after بِسَبَبِ and بِالنِّسْبةِ, the verbal noun.'},
   {id:'accusative', label:'Accusative and Absolute Object', desc:'Which word is accusative? Fill in the masdar of the absolute object; tanween fatha.'},
   {id:'lesson4', label:'Lesson 4 Exam', desc:'20 mixed questions: Lesson 4 vocabulary, present tense, the verbal sentence, verb forms, hamza, hollow verbs, kaana, and review of Lessons 1 to 3.'},
@@ -3002,6 +3003,7 @@ function renderQuizMenu(main, cat){
 
 let quizState = {};
 function startQuiz(main, cat){
+  if(cat==='finalexam') return startFinalExam(main);
   const catInfo = QUIZ_CATEGORIES.find(c=>c.id===cat);
   const questions = genQuestions(cat, cat==='lesson4' ? 20 : cat==='lesson5' ? 16 : 12);
   quizState = { cat, questions, idx:0, score:0, answered:false };
@@ -3369,6 +3371,195 @@ function genLesson5Questions(n){
   return genMakerQuiz(n, [['vocab5',4],['vocab45',1],['season',2],['accusative',3],['preps',3],['absolute',3],['tanween',1],['masdar5',2],['case',2],['kaana',1],['present',1]], lesson5Makers);
 }
 
+
+/* ============================================================
+   FINAL EXAM PRACTICE: 120 mixed multiple-choice questions, auto-graded
+   ============================================================ */
+const FINAL_LAYSA = [
+  ['أَنا طالِبٌ','لَسْتُ طالِباً',['لَيْسَ طالِباً','لَسْتُ طالِبٌ'],'لَسْتُ is "I am not"; the predicate is accusative'],
+  ['هِيَ مَشْغُولةٌ','هِيَ لَيْسَتْ مَشْغُولةً',['هِيَ لَيْسَ مَشْغُولةً','هِيَ لَسْتُ مَشْغُولةً'],'لَيْسَتْ for "she"; the predicate is accusative'],
+  ['نَحْنُ فِي البَيْتِ','نَحْنُ لَسْنا فِي البَيْتِ',['نَحْنُ لَيْسُوا فِي البَيْتِ','نَحْنُ لَسْتُمْ فِي البَيْتِ'],'لَسْنا is "we are not"'],
+  ['هُمْ مِصْرِيُّونَ','هُمْ لَيْسُوا مِصْرِيِّينَ',['هُمْ لَيْسَ مِصْرِيِّينَ','هُمْ لَيْسُوا مِصْرِيُّونَ'],'لَيْسُوا for "they (m.)"; the predicate is accusative, so the plural ends in ـِينَ'],
+  ['الطَّقْسُ بارِدٌ','لَيْسَ الطَّقْسُ بارِداً',['لَيْسَتِ الطَّقْسُ بارِداً','لَيْسَ الطَّقْسُ بارِدٌ'],'masculine subject, so لَيْسَ; the predicate is accusative']
+];
+const FINAL_NUMNOUN = [
+  ['خَمْسةَ عَشَرَ ___','طالِباً',['طالِبٌ','طُلّابٍ'],'after 11 to 99 the counted noun is singular and accusative'],
+  ['عِشْرُونَ ___','كِتاباً',['كُتُبٍ','كِتابٌ'],'after 11 to 99 the counted noun is singular and accusative'],
+  ['أَرْبَعُونَ ___','طالِباً',['طُلّابٍ','طالِبِ'],'after 11 to 99 the counted noun is singular and accusative'],
+  ['مِئةُ ___','طالِبٍ',['طالِباً','طُلّابٌ'],'after 100 the noun is singular and genitive']
+];
+const FINAL_NUMBERS = [[11,'أَحَدَ عَشَرَ'],[12,'اِثْنا عَشَرَ'],[13,'ثَلاثةَ عَشَرَ'],[14,'أَرْبَعةَ عَشَرَ'],[15,'خَمْسةَ عَشَرَ'],[16,'سِتّةَ عَشَرَ'],[17,'سَبْعةَ عَشَرَ'],[18,'ثَمانِيةَ عَشَرَ'],[19,'تِسْعةَ عَشَرَ'],
+  [20,'عِشْرُونَ'],[30,'ثَلاثُونَ'],[40,'أَرْبَعُونَ'],[50,'خَمْسُونَ'],[60,'سِتُّونَ'],[70,'سَبْعُونَ'],[80,'ثَمانُونَ'],[90,'تِسْعُونَ'],[100,'مِئة']];
+function finalMakers(){
+  const M = lesson5Makers();
+  const uniq = a=>Array.from(new Set(a));
+  const arSpan = t=>`<span class="arabic big-ar">${t}</span>`;
+  const vocabQ = pool=>()=>{
+    const v = pick(pool);
+    if(Math.random()<0.5) return mcqFrom(v.en, uniq(pool.filter(x=>x.en!==v.en).map(x=>x.en)), `What does ${arSpan(v.ar)} <span class="muted tr-toggle">(${v.tr})</span> mean?`, `${v.ar} = ${v.en}`);
+    const q = mcqFrom(v.ar, uniq(pool.filter(x=>x.en!==v.en).map(x=>x.ar)), `Which word means "${v.en}"?`, `${v.en} = ${v.ar} <span class="tr-toggle">(${v.tr})</span>`);
+    q.options = q.options.map(arSpan); return q;
+  };
+  const bank = (B, ask)=>()=>{ const [stem,ok,bad,why] = pick(B); const options = shuffle([ok,...bad]);
+    return {prompt:`${ask} ${arSpan(stem.replace('___','<b>_____</b>'))}`, options:options.map(arSpan), correct:options.indexOf(ok), explain:`${stem.replace('___',ok)}: ${why}.`}; };
+  M.vocabAB = vocabQ(VOCAB.filter(v=>v.book==='alifbaa' && v.type!=='phrase'));
+  M.vocabK13 = vocabQ(VOCAB.filter(v=>v.book==='alkitaab' && v.unit<=3 && v.type!=='phrase'));
+  M.gender = ()=>genGenderQuestions(1)[0];
+  M.definite = ()=>genDefiniteQuestions(1)[0];
+  M.sunmoon = ()=>genSunMoonQuestions(1)[0];
+  M.verbConj = ()=>genVerbQuestions(1)[0];
+  M.participle = ()=>genParticipleQuestions(1)[0];
+  M.connectors = ()=>genConnectorsQuestions(1)[0];
+  M.recognize = ()=>genRecognitionQuestions(1)[0];
+  M.pluralForm = ()=>{ const g = pick(PLURAL_LISTS); const [sg,pl,en] = pick(g.items); const pool = uniq(g.items.map(x=>x[1]).concat(PLURAL_LISTS.flatMap(x=>x.items.map(i=>i[1]))));
+    const q = mcqFrom(pl, pool, `What is the plural of ${arSpan(sg)} <span class="muted en-toggle">(${en})</span>?`, `${sg} → ${pl}`); q.options = q.options.map(arSpan); return q; };
+  M.agree2 = ()=>{ const [stem,ok,bad,why] = pick(UNIT2_AGREEMENT); const options = shuffle([ok,...bad]);
+    return {prompt:`Which adjective agrees? ${arSpan(stem.replace('___','<b>_____</b>'))}`, options:options.map(arSpan), correct:options.indexOf(ok), explain:`${stem.replace('___',ok)}: ${why}`}; };
+  M.laysa = ()=>{ const [a,ok,bad,why] = pick(FINAL_LAYSA); const options = shuffle([ok,...bad]);
+    return {prompt:`Make this sentence negative: ${arSpan(a)}`, options:options.map(arSpan), correct:options.indexOf(ok), explain:`${ok}: ${why}.`}; };
+  const numWord = ()=>{ const [n,w] = pick(FINAL_NUMBERS); const q = mcqFrom(w, FINAL_NUMBERS.map(x=>x[1]), `Which word is the number ${n}?`, `${n} = ${w}`); q.options = q.options.map(arSpan); return q; };
+  const numNoun = bank(FINAL_NUMNOUN, 'After the number, which noun form is correct?');
+  M.numbers = ()=> Math.random()<0.6 ? numWord() : numNoun();
+  M.nisba = ()=>{ const aw = REVIEW_SETS.arabworld; const k = Math.floor(Math.random()*aw[0].items.length); const country = aw[0].items[k]; const m = aw[1].items[k][1].split(' / ')[0];
+    const pool = aw[1].items.map(x=>x[1].split(' / ')[0]); const q = mcqFrom(m, pool, `What is the masculine nisba adjective for ${arSpan(country[1])} <span class="muted en-toggle">(${country[0]})</span>?`, `${country[1]} → ${m}`); q.options = q.options.map(arSpan); return q; };
+  return M;
+}
+const FINAL_SPEC = [
+  ['Alif Baa: vocabulary, letters, hamza', [['vocabAB',9],['sunmoon',3],['hamza',2]]],
+  ['Al-Kitaab vocabulary', [['vocabK13',5],['vocab4',4],['vocab5',3]]],
+  ['Pronouns, gender, definiteness, question words', [['pronoun',4],['gender',4],['definite',4],['qword',4]]],
+  ['Plurals, idafa, adjectives', [['plural',4],['pluralForm',4],['idafa',3],['agree2',3]]],
+  ['The present tense and verb forms', [['verbConj',5],['present',4],['verbform',4],['participle',1],['masdar5',2]]],
+  ['Hollow verbs, kaana and laysa', [['hollow',5],['kaana',4],['laysa',3]]],
+  ['Sentences and negation', [['sentype',3],['agreement',4],['negation',3],['connectors',2]]],
+  ['Case endings and the accusative', [['case',5],['accusative',3],['absolute',2],['preps',2]]],
+  ['Lesson 5, numbers, nisba, word recognition', [['season',2],['tanween',2],['numbers',3],['nisba',3],['recognize',2]]]
+];
+function genFinalExam(){
+  const M = finalMakers(); const out = []; const seen = new Set();
+  const valid = q=>{ if(!q || !q.options || q.options.length<2) return false; const t = q.options.map(o=>o.replace(/<[^>]*>/g,'').trim());
+    return new Set(t).size===t.length && q.correct>=0 && q.correct<q.options.length && !/undefined|NaN/.test(q.prompt+q.options.join('')); };
+  FINAL_SPEC.forEach(([section, parts])=>{
+    const secQs = [];
+    parts.forEach(([key, n])=>{
+      let got = 0, guard = 0;
+      while(got<n && guard++<200){ let q; try{ q = M[key](); }catch(e){ q = null; } if(!valid(q) || seen.has(q.prompt)) continue; seen.add(q.prompt); q.section = section; secQs.push(q); got++; }
+    });
+    out.push(...shuffle(secQs));
+  });
+  return out;
+}
+let finalState = null;
+function startFinalExam(main){
+  const best = loadProgress('finalBest', null);
+  main.appendChild(mkEl(`<div class="row" style="margin-bottom:10px;"><button class="btn ghost" id="feBack">&larr; Categories</button></div>`));
+  main.querySelector('#feBack').onclick=()=>go('quiz');
+  const mode = loadProgress('finalMode', {instant:true, shuffle:true});
+  const setup = mkEl(`<div class="card">
+    <h1 style="margin-top:0;">Final Exam Practice</h1>
+    <p>120 multiple-choice questions covering all of Alif Baa and Al-Kitaab Lessons 1 to 5: vocabulary, pronouns, gender, plurals, the idafa, the present tense, verb forms, hollow verbs, kaana and laysa, case endings, the accusative, numbers and more. It is graded automatically, and the questions are different every time.</p>
+    <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;margin:12px 0;"><input type="checkbox" id="feInstant" ${mode.instant?'checked':''} style="margin-top:5px;"><span><b>Show the right answer right after I answer each question.</b><br><span class="muted">Turn this off to take it like a real exam: you can change answers, and you see your grade and every correction at the end. A "Check answer" button is still there if you want to peek at one question.</span></span></label>
+    ${best ? `<p class="muted">Your best score: ${best.score} / ${best.total} (${best.pct}%).</p>` : ''}
+    <div class="row"><button class="btn" id="feStart">Start the exam</button></div></div>`);
+  main.appendChild(setup);
+  setup.querySelector('#feStart').onclick=()=>{
+    const m = {instant: setup.querySelector('#feInstant').checked, shuffle:true}; saveProgress('finalMode', m);
+    main.innerHTML=''; runFinalExam(main, genFinalExam(), m.instant, null);
+  };
+}
+function runFinalExam(main, questions, instant, retryOf){
+  const st = finalState = {questions, instant, answers:new Array(questions.length).fill(null), revealed:new Array(questions.length).fill(false), idx:0, t0:Date.now()};
+  const wrap = mkEl(`<div></div>`); main.appendChild(wrap);
+  const head = mkEl(`<div class="row" style="margin-bottom:10px;"><button class="btn ghost" id="feQuit">Quit</button><div class="spacer"></div><span class="pill" id="feTime"></span><span class="pill" id="feScore"></span></div>`);
+  wrap.appendChild(head);
+  wrap.appendChild(mkEl(`<div class="progressbar"><div id="feProg" style="width:0%"></div></div>`));
+  const card = mkEl(`<div class="card" id="feCard"></div>`); wrap.appendChild(card);
+  const nav = mkEl(`<div class="card" style="margin-top:12px;"><div class="muted" style="font-size:12px;margin-bottom:6px;">Questions (filled = answered)</div><div id="feGrid" style="display:flex;flex-wrap:wrap;gap:4px;"></div></div>`); wrap.appendChild(nav);
+  head.querySelector('#feQuit').onclick=()=>{ if(timer) clearInterval(timer); if(confirm('Quit this exam? Your answers will be lost.')) go('quiz'); else timer = setInterval(tick,1000); };
+  const tick = ()=>{ if(currentTab!=='quiz'){ clearInterval(timer); return; } const s = Math.floor((Date.now()-st.t0)/1000); const el = head.querySelector('#feTime'); if(el) el.textContent = Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+  let timer = setInterval(tick, 1000); tick();
+  const correctSoFar = ()=>st.answers.reduce((n,a,i)=>n+(a===st.questions[i].correct?1:0),0);
+  const answeredN = ()=>st.answers.filter(a=>a!==null).length;
+  function paintGrid(){
+    const g = nav.querySelector('#feGrid'); g.innerHTML='';
+    st.questions.forEach((q,i)=>{
+      let bg = 'var(--chip)', col = 'var(--muted)';
+      if(st.answers[i]!==null){ bg = 'var(--accent)'; col = '#fff'; if(st.revealed[i]){ bg = st.answers[i]===q.correct ? 'var(--good)' : 'var(--bad)'; } }
+      const b = mkEl(`<button style="width:30px;height:28px;border-radius:6px;border:${i===st.idx?'2px solid var(--text)':'1px solid transparent'};background:${bg};color:${col};font-size:11px;cursor:pointer;">${i+1}</button>`);
+      b.onclick=()=>{ st.idx=i; render(); };
+      g.appendChild(b);
+    });
+  }
+  function render(){
+    const q = st.questions[st.idx];
+    head.querySelector('#feScore').textContent = st.instant ? `Score: ${correctSoFar()}/${answeredN()}` : `${answeredN()} of ${st.questions.length} answered`;
+    wrap.querySelector('#feProg').style.width = (answeredN()/st.questions.length*100)+'%';
+    card.innerHTML='';
+    card.appendChild(mkEl(`<div class="row"><span class="pill">Question ${st.idx+1} of ${st.questions.length}</span><span class="pill">${q.section}</span></div>`));
+    card.appendChild(mkEl(`<div class="quiz-prompt" style="margin-top:10px;">${q.prompt}</div>`));
+    const opts = mkEl(`<div class="quiz-options"></div>`);
+    const locked = st.revealed[st.idx];
+    q.options.forEach((o,i)=>{
+      const b = mkEl(`<button class="qopt">${o}</button>`);
+      if(locked){ b.disabled = true; if(i===q.correct) b.classList.add('correct'); else if(i===st.answers[st.idx]) b.classList.add('wrong'); }
+      else if(st.answers[st.idx]===i) b.style.outline = '2px solid var(--accent)';
+      b.onclick=()=>{
+        if(st.revealed[st.idx]) return;
+        st.answers[st.idx] = i;
+        if(st.instant) st.revealed[st.idx] = true;
+        render();
+      };
+      opts.appendChild(b);
+    });
+    card.appendChild(opts);
+    if(locked && q.explain) card.appendChild(mkEl(`<div class="explain" style="margin-top:10px;">${q.explain}</div>`));
+    const row = mkEl(`<div class="row" style="margin-top:14px;"></div>`);
+    const prev = mkEl(`<button class="btn ghost" ${st.idx===0?'disabled':''}>&larr; Previous</button>`); prev.onclick=()=>{ st.idx--; render(); }; row.appendChild(prev);
+    if(!st.instant && st.answers[st.idx]!==null && !locked){ const ck = mkEl(`<button class="btn ghost">Check answer</button>`); ck.onclick=()=>{ st.revealed[st.idx]=true; render(); }; row.appendChild(ck); }
+    row.appendChild(mkEl(`<div class="spacer"></div>`));
+    const last = st.idx===st.questions.length-1;
+    const nx = mkEl(`<button class="btn">${last?'Finish and grade':'Next &rarr;'}</button>`);
+    nx.onclick=()=>{ if(last) finish(); else { st.idx++; render(); } };
+    row.appendChild(nx);
+    if(!last){ const fin = mkEl(`<button class="btn ghost">Finish now</button>`); fin.onclick=finish; row.appendChild(fin); }
+    card.appendChild(row);
+    paintGrid();
+  }
+  function finish(){
+    const un = st.questions.length - answeredN();
+    if(un>0 && !confirm(`${un} question${un>1?'s are':' is'} unanswered and will count as wrong. Grade the exam now?`)) return;
+    clearInterval(timer);
+    const secs = Math.floor((Date.now()-st.t0)/1000), score = correctSoFar(), total = st.questions.length, pct = Math.round(score/total*100);
+    if(!retryOf){ const b = loadProgress('finalBest', null); if(!b || pct>b.pct) saveProgress('finalBest', {score, total, pct}); }
+    main.innerHTML='';
+    main.appendChild(mkEl(`<div class="row" style="margin-bottom:10px;"><button class="btn ghost" id="frBack">&larr; Categories</button></div>`));
+    main.querySelector('#frBack').onclick=()=>go('quiz');
+    const sections = {}; st.questions.forEach((q,i)=>{ const s = sections[q.section] || (sections[q.section] = {n:0, ok:0}); s.n++; if(st.answers[i]===q.correct) s.ok++; });
+    const res = mkEl(`<div class="card"><h1 style="margin-top:0;">Exam graded</h1>
+      <p style="font-size:34px;font-weight:700;color:var(--accent);margin:4px 0;">${score} / ${total} <span style="font-size:20px;">(${pct}%)</span></p>
+      <p class="muted">Time: ${Math.floor(secs/60)} min ${secs%60} s. Unanswered: ${un}.</p>
+      <table><tr><th>Section</th><th>Correct</th><th>Score</th></tr>${Object.keys(sections).map(k=>`<tr><td>${k}</td><td>${sections[k].ok} / ${sections[k].n}</td><td>${Math.round(sections[k].ok/sections[k].n*100)}%</td></tr>`).join('')}</table>
+      <div class="row" style="margin-top:14px;"><button class="btn" id="frNew">New exam</button>${score<total?'<button class="btn ghost" id="frMissed">Retry only the missed questions</button>':''}</div></div>`);
+    main.appendChild(res);
+    res.querySelector('#frNew').onclick=()=>showPage('quiz','finalexam');
+    const miss = st.questions.map((q,i)=>({q,i})).filter(x=>st.answers[x.i]!==x.q.correct);
+    const mb = res.querySelector('#frMissed');
+    if(mb) mb.onclick=()=>{ main.innerHTML=''; runFinalExam(main, shuffle(miss.map(x=>({...x.q}))), true, true); };
+    if(miss.length){
+      main.appendChild(mkEl(`<h2 style="margin-top:20px;">Review: ${miss.length} to look at again</h2>`));
+      miss.forEach(({q,i})=>{
+        const mine = st.answers[i];
+        main.appendChild(mkEl(`<div class="card" style="margin-top:10px;"><div class="muted" style="font-size:12px;">Question ${i+1}, ${q.section}</div>
+          <div class="quiz-prompt" style="margin:6px 0;">${q.prompt}</div>
+          <div style="margin:4px 0;"><b style="color:var(--good);">Correct:</b> ${q.options[q.correct]}</div>
+          <div style="margin:4px 0;"><b style="color:var(--bad);">Your answer:</b> ${mine===null?'<span class="muted">no answer</span>':q.options[mine]}</div>
+          ${q.explain?`<div class="explain" style="margin-top:6px;">${q.explain}</div>`:''}</div>`));
+      });
+    }
+  }
+  render();
+}
+
 function genLesson4Questions(n){
   return genMakerQuiz(n, [['vocab4',3],['vocab13',2],['plural4',2],['present',3],['negation',1],['agreement',2],['verbform',2],['hamza',2],['hollow',3],['kaana',1],
     ['sentype',1],['case',1],['qword',1],['idafa',1],['plural',1],['pronoun',1]]);
@@ -3492,7 +3683,7 @@ function genVerbQuestions(n){
     const forms = v.forms;
     const pIdx = Math.floor(Math.random()*forms.length);
     const correct = forms[pIdx];
-    const distractorPool = forms.filter((f,fi)=>fi!==pIdx);
+    const distractorPool = forms.filter((f,fi)=>fi!==pIdx && f!==correct);
     const distractors = sample(distractorPool, Math.min(3, distractorPool.length));
     while(distractors.length<3) distractors.push(pick(CONJUGATIONS.flatMap(x=>x.forms).filter(f=>f!==correct)));
     const options = shuffle([correct, ...distractors]);
@@ -4674,7 +4865,30 @@ const LESSON5_QUIZ_GUIDE = [
   ]}
 ];
 const LESSON5_QUIZ_SETS = ['lesson5-review','lesson4-exam','nominal-verbal','lesson4-review'];
+
+const FINAL_EXAM_GUIDE = [
+  {group:'Final exam: the whole course', items:[
+    {text:'Alif Baa: the alphabet, vowels, sun and moon letters, hamza, the definite article.',
+     links:[['The Alphabet','lessons','The Alphabet'],['Hamza and Alif Madda','lessons','Hamza and Alif Madda'],['Sun and Moon Letters quiz','quiz','sunmoon']]},
+    {text:'Vocabulary of both books, with plurals.',
+     links:[['Flashcards (both books)','flashcards'],['Vocabulary quiz','quiz','vocab'],['Games','games'],['Plurals flashcards','flashcards','plurals']]},
+    {text:'Pronouns, gender, definiteness, question words, demonstratives.',
+     links:[['Subject Pronouns and Possessive Suffixes','lessons','Subject Pronouns and Possessive Suffixes'],['Gender quiz','quiz','gender'],['Definiteness quiz','quiz','definite'],['Question Words quiz','quiz','qword']]},
+    {text:'Plurals, the idafa, adjectives and agreement, nisba adjectives.',
+     links:[['Plurals lesson','lessons','Plurals: Sound and Broken'],['Idafa quiz','quiz','idafa'],['Plural Type quiz','quiz','plural'],['Nisba drill','drills','nisba']]},
+    {text:'The present tense, the verb forms, hollow verbs, participles, verbal nouns.',
+     links:[['Present-Tense Verb Conjugation','lessons','Present-Tense Verb Conjugation'],['Verb Conjugation quiz','quiz','verb'],['Verb Forms quiz','quiz','verbforms'],['Hollow Verbs quiz','quiz','hollow'],['Verbs flashcards','flashcards','verbs'],['Verbal nouns flashcards','flashcards','masdar']]},
+    {text:'Kaana and laysa, the verbal sentence, negation, connectors.',
+     links:[['Kaana and Laysa','lessons','Kaana and Laysa: Full Paradigms'],['The Verbal Sentence','lessons','The Verbal Sentence'],['Verbal Sentence quiz','quiz','verbsent'],['Connectors quiz','quiz','connectors']]},
+    {text:'Case endings, the accusative noun, the absolute object, numbers 11 to 100.',
+     links:[['Case Endings','lessons','Case Endings (i\u02BFraab)'],['Case Endings quiz','quiz','case'],['Accusative quiz','quiz','accusative'],['Numbers 11 to 100','lessons','Numbers 11 to 100']]},
+    {text:'Reading: the class stories, and the oral exam topics.',
+     links:[['Reading: Maha, Lesson 3','drills','passage-maha3'],['Oral Exam Preparation','oral']]}
+  ]}
+];
 const EXAMS = [
+  {id:'finalexam', title:'Final Exam', desc:'Thursday, Dec 17, 7:00 to 9:00 PM. The whole course, with a 120-question online practice exam.', guide:FINAL_EXAM_GUIDE, sets:['lesson4-exam','lesson5-review','review-drill','review-drill-2','case-drill-2','verb-paradigms','numbers-drill','plurals-lists'], store:'examChecks_finalexam',
+   online:{heading:'Online practice exam', text:'120 multiple-choice questions over the whole course, graded automatically. You can show the right answer right after each question, or take it like the real exam and review everything at the end.', button:'Open the practice exam', to:['quiz','finalexam']}},
   {id:'lesson5quiz', title:'Lesson 5 Quiz', desc:'Tuesday, Nov 17. Weather and seasons, the absolute object, the verbal noun and the accusative noun, with a study guide and practice quiz.', guide:LESSON5_QUIZ_GUIDE, sets:LESSON5_QUIZ_SETS, store:'examChecks_lesson5quiz',
    pdf:{heading:'Practice quiz', text:'4 pages, 71 points, with a separate answer key and an 11-page study guide.', exam:'practice-exams/Arabic011_Lesson5_Practice_Quiz.pdf', key:'practice-exams/Arabic011_Lesson5_Practice_Quiz_Key.pdf', label:'Practice quiz (PDF)', study:'practice-exams/Arabic011_Lesson5_Study_Guide.pdf'}},
   {id:'lesson4exam', title:'Lesson 4 Exam', desc:'Wednesday, Nov 11. Lesson 4 with review of Lessons 1 to 3: study guide, practice exam, and online tests.', guide:LESSON4_EXAM_GUIDE, sets:LESSON4_EXAM_SETS, store:'examChecks_lesson4exam',
@@ -4709,6 +4923,11 @@ function renderExams(main, examId){
   main.appendChild(mkEl(`<div class="row" style="margin-bottom:6px;"><button class="btn ghost" id="exBack">&larr; Exams</button></div>`));
   main.querySelector('#exBack').onclick=()=>go('exams');
   main.appendChild(mkEl(`<div><h1>${exam.title}</h1></div>`));
+  if(exam.online){
+    const oc = mkEl(`<div class="card"><h3 style="margin-top:0;">${exam.online.heading}</h3><p>${exam.online.text}</p><div class="row"><button class="btn" id="exOnline">${exam.online.button}</button></div></div>`);
+    oc.querySelector('#exOnline').onclick=()=>go(exam.online.to[0], exam.online.to[1]);
+    main.appendChild(oc);
+  }
   if(exam.pdf){
     main.appendChild(mkEl(`
       <div class="card">
